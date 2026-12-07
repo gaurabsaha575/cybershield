@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import { evaluateAppSafety } from "../engine/appSafetyChecker.js";
+import { evaluateDigitalArrest } from "../engine/digitalArrestChecker.js";
+import { evaluateLink, type BrandTarget } from "../engine/linkChecker.js";
+import { evaluateMessage } from "../engine/messageChecker.js";
+
+const BRANDS: BrandTarget[] = [
+  { brandName: "State Bank of India (SBI)", officialDomains: ["onlinesbi.sbi", "sbi.co.in"] },
+  { brandName: "HDFC Bank", officialDomains: ["hdfcbank.com"] },
+  { brandName: "PhonePe", officialDomains: ["phonepe.com"] },
+  { brandName: "CyberCrime Portal", officialDomains: ["cybercrime.gov.in"] },
+];
+
+describe("Link Checker Engine", () => {
+  it("marks official bank domain over HTTPS as LOW risk", () => {
+    const res = evaluateLink("https://onlinesbi.sbi", BRANDS);
+    expect(res.riskLevel).toBe("LOW");
+    expect(res.score).toBe(0);
+    expect(res.triggeredRules).toHaveLength(0);
+  });
+
+  it("detects look-alike typosquat + suspicious TLD + missing HTTPS + urgency path", () => {
+    const res = evaluateLink("http://onlinesb1-kyc.xyz/verify-pan", BRANDS);
+    const keys = res.triggeredRules.map((r) => r.ruleKey);
+    expect(keys).toContain("LINK_MISSING_HTTPS");
+    expect(keys).toContain("LINK_SUSPICIOUS_TLD");
+    expect(keys).toContain("LINK_BRAND_TYPOSQUAT");
+    expect(keys).toContain("LINK_URGENCY_IN_PATH");
+    expect(res.riskLevel).toBe("CRITICAL");
+  });
+
+  it("detects IP literal, @ trick, shorteners, excessive subdomains, punycode, and APK download", () => {
+    expect(evaluateLink("http://192.168.1.50/login", BRANDS).triggeredRules.map((r) => r.ruleKey)).toContain("LINK_IP_LITERAL");
+    expect(evaluateLink("https://sbi.co.in@evil.com/login", BRANDS).triggeredRules.map((r) => r.ruleKey)).toContain("LINK_AT_TRICK");
+    expect(evaluateLink("https://bit.ly/3abcxyz", BRANDS).triggeredRules.map((r) => r.ruleKey)).toContain("LINK_URL_SHORTENER");
+    expect(evaluateLink("https://sbi.login.verify.evil.com", BRANDS).triggeredRules.map((r) => r.ruleKey)).toContain("LINK_EXCESSIVE_SUBDOMAINS");
+    expect(evaluateLink("https://xn--sbi-9ta.com", BRANDS).triggeredRules.map((r) => r.ruleKey)).toContain("LINK_PUNYCODE_HOMOGLYPH");
+    expect(evaluateLink("https://example.com/eChallan.apk", BRANDS).triggeredRules.map((r) => r.ruleKey)).toContain("LINK_EXECUTABLE_OR_APK");
+  });
+});
+
+describe("Message Checker Engine (EN + HI)", () => {
+  it("marks a benign greeting as LOW risk", () => {
+    const res = evaluateMessage("Hi, let us meet for lunch at 1 PM tomorrow.");
+    expect(res.riskLevel).toBe("LOW");
+    expect(res.score).toBe(0);
+  });
+
+  it("detects English KYC urgency + OTP + embedded link", () => {
+    const res = evaluateMessage(
+      "URGENT: Your KYC expired today! Account will be blocked within 2 hours. Share OTP at http://bit.ly/kyc"
+    );
+    const keys = res.triggeredRules.map((r) => r.ruleKey);
+    expect(keys).toContain("MSG_URGENCY_EN");
+    expect(keys).toContain("MSG_OTP_PIN_CVV");
+    expect(keys).toContain("MSG_KYC_BILL_THREAT");
+    expect(keys).toContain("MSG_EMBEDDED_LINK");
+    expect(res.riskLevel).toBe("CRITICAL");
+  });
+
+  it("detects Hindi urgency + fake authority + secrecy + remote access + APK", () => {
+    const res = evaluateMessage(
+      "तुरंत सीबीआई से बात करें, किसी को मत बताना। AnyDesk या Challan.apk डाउनलोड करें।"
+    );
+    const keys = res.triggeredRules.map((r) => r.ruleKey);
+    expect(keys).toContain("MSG_URGENCY_HI");
+    expect(keys).toContain("MSG_FAKE_AUTHORITY");
+    expect(keys).toContain("MSG_SECRECY_PRESSURE");
+    expect(keys).toContain("MSG_REMOTE_ACCESS");
+    expect(keys).toContain("MSG_APK_MENTION");
+    expect(res.riskLevel).toBe("CRITICAL");
+  });
+});
+
+describe("Digital Arrest Checker Engine", () => {
+  it("always includes official agency warning banner", () => {
+    const res = evaluateDigitalArrest({
+      claimedAgency: false,
+      videoCallUsed: false,
+      demandedMoneyOrTransfer: false,
+      toldToKeepSecret: false,
+      threatenedImmediateArrest: false,
+    });
+    expect(res.bannerWarning).toContain("No genuine agency");
+    expect(res.riskLevel).toBe("LOW");
+  });
+
+  it("scores CRITICAL when classic digital arrest indicators are present", () => {
+    const res = evaluateDigitalArrest({
+      claimedAgency: true,
+      videoCallUsed: true,
+      demandedMoneyOrTransfer: true,
+      toldToKeepSecret: true,
+      threatenedImmediateArrest: true,
+      askedForPersonalDocsOrBank: true,
+    });
+    expect(res.riskLevel).toBe("CRITICAL");
+    expect(res.score).toBe(100);
+    expect(res.triggeredRules).toHaveLength(6);
+  });
+});
+
+describe("App Safety Checker Engine", () => {
+  it("marks Play Store app with minimal permissions as LOW risk", () => {
+    const res = evaluateAppSafety({
+      appName: "Calculator",
+      installSource: "GOOGLE_PLAY_OR_APP_STORE",
+      isUnknownApk: false,
+      permissions: [],
+    });
+    expect(res.riskLevel).toBe("LOW");
+    expect(res.score).toBe(0);
+  });
+
+  it("flags WhatsApp APK with READ_SMS + Accessibility + Device Admin as CRITICAL", () => {
+    const res = evaluateAppSafety({
+      appName: "Wedding_Card.apk",
+      installSource: "WHATSAPP_OR_TELEGRAM_APK",
+      isUnknownApk: true,
+      permissions: ["READ_SMS", "BIND_ACCESSIBILITY_SERVICE", "BIND_DEVICE_ADMIN"],
+    });
+    expect(res.riskLevel).toBe("CRITICAL");
+    expect(res.score).toBe(100);
+    expect(res.triggeredRules.map((r) => r.ruleKey)).toEqual([
+      "APP_UNTRUSTED_SOURCE",
+      "APP_UNKNOWN_APK",
+      "APP_PERM_READ_SMS",
+      "APP_PERM_ACCESSIBILITY",
+      "APP_PERM_DEVICE_ADMIN",
+    ]);
+  });
+});

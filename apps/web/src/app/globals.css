@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 33% 99%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 222 65% 24%; /* Deep Trust Navy */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 214 32% 94%;
+    --secondary-foreground: 222 47% 14%;
+    --accent: 174 72% 33%; /* Calm Security Teal */
+    --accent-foreground: 0 0% 100%;
+    --muted: 214 25% 94%;
+    --muted-foreground: 215 16% 42%;
+    --border: 214 24% 88%;
+    --input: 214 24% 86%;
+    --ring: 174 72% 33%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 96%;
+    --card: 222 40% 11%;
+    --card-foreground: 210 40% 96%;
+    --primary: 174 68% 42%;
+    --primary-foreground: 222 47% 7%;
+    --secondary: 222 32% 17%;
+    --secondary-foreground: 210 40% 96%;
+    --accent: 174 68% 42%;
+    --accent-foreground: 222 47% 7%;
+    --muted: 222 32% 16%;
+    --muted-foreground: 215 20% 68%;
+    --border: 222 28% 20%;
+    --input: 222 28% 22%;
+    --ring: 174 68% 42%;
+  }
+}
+
+/* Accessibility modes */
+html.large-text {
+  font-size: 118%;
+}
+
+html.high-contrast {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 0%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --border: 0 0% 10%;
+  --muted-foreground: 0 0% 15%;
+}
+
+html.dark.high-contrast {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 100%;
+  --border: 0 0% 85%;
+  --muted-foreground: 0 0% 88%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-accent/20;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}

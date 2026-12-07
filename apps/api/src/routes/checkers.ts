@@ -1,0 +1,199 @@
+import { Router } from "express";
+import type { CheckerType } from "@prisma/client";
+import {
+  appSafetyCheckSchema,
+  digitalArrestCheckSchema,
+  linkCheckSchema,
+  messageCheckSchema,
+} from "@cybershield/shared";
+import { prisma } from "../config/prisma.js";
+import { evaluateAppSafety } from "../engine/appSafetyChecker.js";
+import { evaluateDigitalArrest } from "../engine/digitalArrestChecker.js";
+import { evaluateLink, type PatternWeightMap } from "../engine/linkChecker.js";
+import { evaluateMessage } from "../engine/messageChecker.js";
+import { authenticate, optionalAuth } from "../middleware/auth.js";
+import { checkerLimiter } from "../middleware/security.js";
+import { validateBody } from "../middleware/validate.js";
+import { sha256 } from "../utils/crypto.js";
+
+export const checkersRouter = Router();
+
+async function loadPatternOverrides(checkerType: CheckerType): Promise<PatternWeightMap> {
+  const rows = await prisma.threatPattern.findMany({
+    where: { checkerType },
+    orderBy: { version: "desc" },
+  });
+
+  const map: PatternWeightMap = {};
+  for (const row of rows) {
+    if (map[row.ruleKey]) continue; // keep latest version
+    const exp = row.explanation as { en?: string } | null;
+    const rec = row.recommendation as { en?: string } | null;
+    map[row.ruleKey] = {
+      weight: row.severityWeight,
+      explanation: exp?.en,
+      recommendation: rec?.en,
+      isActive: row.isActive,
+    };
+  }
+  return map;
+}
+
+checkersRouter.post(
+  "/link",
+  checkerLimiter,
+  optionalAuth,
+  validateBody(linkCheckSchema),
+  async (req, res, next) => {
+    try {
+      const { url, savePreview } = req.body;
+      const [brands, overrides] = await Promise.all([
+        prisma.brandEntry.findMany({
+          where: { isActive: true },
+          select: { brandName: true, officialDomains: true },
+        }),
+        loadPatternOverrides("LINK"),
+      ]);
+
+      const result = evaluateLink(url, brands, overrides);
+      const log = await prisma.checkLog.create({
+        data: {
+          userId: req.user?.sub ?? null,
+          checkerType: "LINK",
+          inputHash: sha256(url),
+          redactedPreview: savePreview ? url.slice(0, 120) : null,
+          riskLevel: result.riskLevel,
+          score: result.score,
+          triggeredRulesJson: result.triggeredRules,
+        },
+      });
+
+      res.json({ ...result, checkId: log.id });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+checkersRouter.post(
+  "/message",
+  checkerLimiter,
+  optionalAuth,
+  validateBody(messageCheckSchema),
+  async (req, res, next) => {
+    try {
+      const { text, savePreview } = req.body;
+      const overrides = await loadPatternOverrides("MESSAGE");
+      const result = evaluateMessage(text, overrides);
+
+      const log = await prisma.checkLog.create({
+        data: {
+          userId: req.user?.sub ?? null,
+          checkerType: "MESSAGE",
+          inputHash: sha256(text),
+          redactedPreview: savePreview ? `${text.slice(0, 80)}...` : null,
+          riskLevel: result.riskLevel,
+          score: result.score,
+          triggeredRulesJson: result.triggeredRules,
+        },
+      });
+
+      res.json({ ...result, checkId: log.id });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+checkersRouter.post(
+  "/digital-arrest",
+  checkerLimiter,
+  optionalAuth,
+  validateBody(digitalArrestCheckSchema),
+  async (req, res, next) => {
+    try {
+      const overrides = await loadPatternOverrides("DIGITAL_ARREST");
+      const result = evaluateDigitalArrest(req.body, overrides);
+
+      const log = await prisma.checkLog.create({
+        data: {
+          userId: req.user?.sub ?? null,
+          checkerType: "DIGITAL_ARREST",
+          inputHash: sha256(JSON.stringify(req.body)),
+          redactedPreview: null,
+          riskLevel: result.riskLevel,
+          score: result.score,
+          triggeredRulesJson: result.triggeredRules,
+        },
+      });
+
+      res.json({ ...result, checkId: log.id });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+checkersRouter.post(
+  "/app",
+  checkerLimiter,
+  optionalAuth,
+  validateBody(appSafetyCheckSchema),
+  async (req, res, next) => {
+    try {
+      const overrides = await loadPatternOverrides("APP");
+      const result = evaluateAppSafety(req.body, overrides);
+
+      const log = await prisma.checkLog.create({
+        data: {
+          userId: req.user?.sub ?? null,
+          checkerType: "APP",
+          inputHash: sha256(JSON.stringify(req.body)),
+          redactedPreview: req.body.savePreview && req.body.appName ? req.body.appName.slice(0, 60) : null,
+          riskLevel: result.riskLevel,
+          score: result.score,
+          triggeredRulesJson: result.triggeredRules,
+        },
+      });
+
+      res.json({ ...result, checkId: log.id });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+checkersRouter.get("/history", authenticate, async (req, res, next) => {
+  try {
+    const logs = await prisma.checkLog.findMany({
+      where: { userId: req.user!.sub },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+    res.json({ history: logs });
+  } catch (err) {
+    next(err);
+  }
+});
+
+checkersRouter.delete("/history/:id", authenticate, async (req, res, next) => {
+  try {
+    await prisma.checkLog.deleteMany({
+      where: { id: String(req.params.id), userId: req.user!.sub },
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+checkersRouter.delete("/history", authenticate, async (req, res, next) => {
+  try {
+    await prisma.checkLog.deleteMany({
+      where: { userId: req.user!.sub },
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});

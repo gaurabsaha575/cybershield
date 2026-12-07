@@ -1,0 +1,327 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ThreatType {
+  PHISHING
+  DIGITAL_ARREST
+  MALICIOUS_APP
+}
+
+enum CheckerType {
+  LINK
+  MESSAGE
+  DIGITAL_ARREST
+  APP
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum VerificationType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+enum IncidentType {
+  MONEY_LOST
+  OTP_SHARED
+  MALICIOUS_APP_INSTALLED
+  PHISHING_LINK_CLICKED
+  DIGITAL_ARREST_CALL
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String
+  name                String
+  role                Role      @default(USER)
+  language            String    @default("en")
+  emailVerifiedAt     DateTime?
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  leaderboardOptIn    Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+
+  sessions           Session[]
+  verificationTokens VerificationToken[]
+  lessonProgress     LessonProgress[]
+  quizAttempts       QuizAttempt[]
+  scenarioAttempts   ScenarioAttempt[]
+  checkLogs          CheckLog[]
+  badges             UserBadge[]
+  certificates       Certificate[]
+  auditLogs          AuditLog[]          @relation("AuditActor")
+
+  @@index([email])
+  @@index([role])
+  @@index([deletedAt])
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model VerificationToken {
+  id        String           @id @default(cuid())
+  userId    String
+  type      VerificationType
+  tokenHash String           @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model Lesson {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  threatType  ThreatType
+  order       Int        @default(1)
+  isPublished Boolean    @default(true)
+  title       Json
+  summary     Json
+  content     Json
+  sources     Json
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+
+  progress LessonProgress[]
+
+  @@index([threatType, order])
+  @@index([isPublished, deletedAt])
+}
+
+model LessonProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  lessonId    String
+  progressPct Int       @default(0)
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+model QuizQuestion {
+  id           String     @id @default(cuid())
+  threatType   ThreatType
+  question     Json
+  options      Json
+  correctIndex Int
+  explanation  Json
+  difficulty   Difficulty @default(MEDIUM)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  deletedAt    DateTime?
+
+  @@index([threatType, deletedAt])
+}
+
+model QuizAttempt {
+  id             String     @id @default(cuid())
+  userId         String
+  threatType     ThreatType
+  score          Int
+  totalQuestions Int
+  timeTakenSec   Int
+  answersJson    Json
+  createdAt      DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([threatType])
+}
+
+model Scenario {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  threatType  ThreatType
+  title       Json
+  description Json
+  nodesJson   Json
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+
+  attempts ScenarioAttempt[]
+
+  @@index([threatType, deletedAt])
+}
+
+model ScenarioAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  scenarioId  String
+  score       Int
+  maxScore    Int
+  pathJson    Json
+  completedAt DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenario Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scenarioId])
+}
+
+model ThreatPattern {
+  id             String      @id @default(cuid())
+  checkerType    CheckerType
+  ruleKey        String
+  version        Int         @default(1)
+  isActive       Boolean     @default(true)
+  severityWeight Int
+  patternConfig  Json
+  explanation    Json
+  recommendation Json
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@unique([checkerType, ruleKey, version])
+  @@index([checkerType, isActive])
+}
+
+model BrandEntry {
+  id              String   @id @default(cuid())
+  brandName       String   @unique
+  category        String
+  officialDomains String[]
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model CheckLog {
+  id                 String      @id @default(cuid())
+  userId             String?
+  checkerType        CheckerType
+  inputHash          String
+  redactedPreview    String?
+  riskLevel          RiskLevel
+  score              Int
+  triggeredRulesJson Json
+  createdAt          DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([checkerType, riskLevel])
+}
+
+model ReportGuide {
+  id            String       @id @default(cuid())
+  incidentType  IncidentType @unique
+  title         Json
+  stepsJson     Json
+  helplinesJson Json
+  updatedAt     DateTime     @updatedAt
+}
+
+model Badge {
+  id           String      @id @default(cuid())
+  code         String      @unique
+  name         Json
+  description  Json
+  criteriaJson Json
+  users        UserBadge[]
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeId   String
+  awardedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+}
+
+model Certificate {
+  id              String   @id @default(cuid())
+  userId          String
+  certificateCode String   @unique
+  title           String
+  issuedAt        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  beforeJson Json?
+  afterJson  Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User @relation("AuditActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+}
