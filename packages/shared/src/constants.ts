@@ -1,10 +1,11 @@
 export const DEFAULT_APP_NAME = "CyberShield India";
 
 export function getAppName(): string {
-  if (typeof process !== "undefined" && process.env) {
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+  if (proc?.env) {
     return (
-      process.env.NEXT_PUBLIC_APP_NAME ||
-      process.env.APP_NAME ||
+      proc.env.NEXT_PUBLIC_APP_NAME ||
+      proc.env.APP_NAME ||
       DEFAULT_APP_NAME
     );
   }
