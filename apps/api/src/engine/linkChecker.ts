@@ -1,8 +1,10 @@
-import { getDomain } from "tldts";
+import { getDomain, parse as parseTld } from "tldts";
 import {
   INDICATIVE_CHECK_DISCLAIMER,
   type CheckResultDTO,
   type TriggeredRuleDTO,
+  type UrlAnatomyDTO,
+  type UrlAnatomySegmentKey,
 } from "@cybershield/shared";
 import { TOP_DOMAIN_BASES, TOP_DOMAINS_SET } from "./topDomains.js";
 import { levenshtein, normalizeHomoglyphs, scoreToRiskLevel } from "./utils.js";
@@ -462,6 +464,46 @@ export function evaluateLink(
     );
   }
 
+  const tldInfo = parseTld(host);
+  const publicSuffix = tldInfo.publicSuffix || "";
+  const domainWithoutSuffix = tldInfo.domainWithoutSuffix || regBase;
+  const subdomain = tldInfo.subdomain || "";
+
+  let suspiciousSegment: UrlAnatomySegmentKey | null = null;
+  let pointerReason: string | null = null;
+
+  if (triggered.some((r) => r.ruleKey === "LINK_AT_TRICK")) {
+    suspiciousSegment = "domain";
+    pointerReason = `Real domain is ${registrableDomain}, not what appears before '@'.`;
+  } else if (typosquatTargetDomain) {
+    suspiciousSegment = "domain";
+    pointerReason = `Real domain is ${registrableDomain}, a look-alike of ${typosquatTargetDomain}.`;
+  } else if (triggered.some((r) => r.ruleKey === "LINK_BRAND_IN_DOMAIN")) {
+    suspiciousSegment = subdomain && !registrableDomain.includes(subdomain) ? "domain" : "domain";
+    pointerReason = `Real domain is ${registrableDomain}, not an official bank or government site.`;
+  } else if (triggered.some((r) => r.ruleKey === "LINK_SUSPICIOUS_TLD")) {
+    suspiciousSegment = "tld";
+    pointerReason = `High-risk extension .${publicSuffix} is frequently used in phishing.`;
+  } else if (triggered.some((r) => r.ruleKey === "LINK_MISSING_HTTPS")) {
+    suspiciousSegment = "protocol";
+    pointerReason = "Unencrypted http:// connection—official banks always use https://.";
+  } else if (triggered.some((r) => r.ruleKey === "LINK_EXECUTABLE_OR_APK" || r.ruleKey === "LINK_SCAM_KEYWORDS")) {
+    suspiciousSegment = "path";
+    pointerReason = "The URL path contains suspicious download or scam lure keywords.";
+  }
+
+  const anatomy: UrlAnatomyDTO = {
+    protocol: parsed.protocol.replace(":", ""),
+    subdomain,
+    registrableDomain,
+    domainName: domainWithoutSuffix,
+    tld: publicSuffix ? `.${publicSuffix}` : "",
+    path: parsed.pathname === "/" ? "" : parsed.pathname,
+    query: parsed.search,
+    suspiciousSegment,
+    pointerReason,
+  };
+
   return {
     checkerType: "LINK",
     riskLevel,
@@ -469,5 +511,9 @@ export function evaluateLink(
     triggeredRules: triggered,
     recommendedActions: Array.from(actions),
     disclaimer: INDICATIVE_CHECK_DISCLAIMER,
+    anatomy,
+    relatedThreatType: triggered.some((r) => r.ruleKey === "LINK_EXECUTABLE_OR_APK")
+      ? "MALICIOUS_APP"
+      : "PHISHING",
   };
 }

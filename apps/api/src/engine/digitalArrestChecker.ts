@@ -109,5 +109,6 @@ export function evaluateDigitalArrest(
     recommendedActions: Array.from(actions),
     disclaimer: INDICATIVE_CHECK_DISCLAIMER,
     bannerWarning: DIGITAL_ARREST_WARNING,
+    relatedThreatType: "DIGITAL_ARREST",
   };
 }

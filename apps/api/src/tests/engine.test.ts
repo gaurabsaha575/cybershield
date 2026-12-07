@@ -71,6 +71,15 @@ describe("Link Checker Engine", () => {
     expect(evaluateLink("https://www.flipkart.com", BRANDS).riskLevel).toBe("LOW");
     expect(evaluateLink("https://github.com", BRANDS).riskLevel).toBe("LOW");
   });
+
+  it("returns URL anatomy segments and suspicious pointer reason for explainability", () => {
+    const res = evaluateLink("https://sbi.co.in.secure-verify.top/update", BRANDS);
+    expect(res.anatomy?.registrableDomain).toBe("secure-verify.top");
+    expect(res.anatomy?.subdomain).toBe("sbi.co.in");
+    expect(res.anatomy?.tld).toBe(".top");
+    expect(res.anatomy?.suspiciousSegment).toBe("domain");
+    expect(res.anatomy?.pointerReason).toContain("secure-verify.top");
+  });
 });
 
 describe("Message Checker Engine (EN + HI)", () => {
@@ -90,6 +99,9 @@ describe("Message Checker Engine (EN + HI)", () => {
     expect(keys).toContain("MSG_KYC_BILL_THREAT");
     expect(keys).toContain("MSG_EMBEDDED_LINK");
     expect(res.riskLevel).toBe("CRITICAL");
+    expect(res.highlights?.some((h) => h.category === "urgency")).toBe(true);
+    expect(res.highlights?.some((h) => h.category === "otp_request")).toBe(true);
+    expect(res.highlights?.some((h) => h.category === "link")).toBe(true);
   });
 
   it("detects Hindi urgency + fake authority + secrecy + remote access + APK", () => {

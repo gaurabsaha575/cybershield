@@ -12,5 +12,16 @@
 - **Tested**:
   - `npm run typecheck`, `npm run lint`, and `npm run test --workspace=apps/api` (26 tests across 5 test files, including adversarial prompt-injection, PII redaction, fallback, and production-secret tests).
   - Verified live `/api/ai/status` and `/api/ai/explain` fallback on `http://localhost:4000`.
+## Stage 1: Explainable Results
+- **Status**: Complete
+- **Done**:
+  - Extended `CheckResultDTO` in `packages/shared/src/schemas.ts` with `anatomy` (`UrlAnatomyDTO`), `highlights` (`MessageHighlightDTO[]`), and `relatedThreatType`.
+  - Added URL anatomy segment breakdown (`protocol`, `subdomain`, `domainName`, `tld`, `path`, `query`, `suspiciousSegment`, `pointerReason`) in `apps/api/src/engine/linkChecker.ts` and built `UrlAnatomyVisualizer` with an animated pointer in `apps/web/src/components/url-anatomy-visualizer.tsx`.
+  - Added non-overlapping phrase highlight extraction (`urgency`, `otp_request`, `fake_authority`, `threat`, `link`) in `apps/api/src/engine/messageChecker.ts` and built interactive `MessageHighlighter` with category legend and hover/tap/focus explanations in `apps/web/src/components/message-highlighter.tsx`.
+  - Added "What to do now" card (with 1930 / `cybercrime.gov.in` CTAs on High/Critical), "Learn about this scam" link, and Hybrid AI "Explain simply" button in `apps/web/src/components/risk-result-panel.tsx` backed by locale-aware `/api/ai/explain`.
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, and `npm run test --workspace=apps/api` (27/27 tests passing across 5 files, including URL anatomy & message highlight assertions).
+  - Verified live `/api/check/link` (`anatomy` + `pointerReason`) and `/api/check/message` (`highlights` + `relatedThreatType`) on `http://localhost:4000`.
 - **Known Issues**:
-  - Automated Chrome DevTools browser attachment is unavailable on this machine unless Chrome remote debugging (`chrome://inspect/#remote-debugging`) is enabled; API and Web endpoints are verified live via HTTP/Next.js.
+  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host; UI verified via Next.js build/typecheck and live API responses.
+

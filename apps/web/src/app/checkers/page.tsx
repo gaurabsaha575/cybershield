@@ -349,7 +349,12 @@ export default function CheckersPage() {
         </Card>
       )}
 
-      {result && <RiskResultPanel result={result} />}
+      {result && (
+        <RiskResultPanel
+          result={result}
+          inputPreview={tab === "LINK" ? url : tab === "MESSAGE" ? msgText : undefined}
+        />
+      )}
     </div>
   );
 }

@@ -155,5 +155,6 @@ export function evaluateAppSafety(
     triggeredRules: triggered,
     recommendedActions: Array.from(actions),
     disclaimer: INDICATIVE_CHECK_DISCLAIMER,
+    relatedThreatType: "MALICIOUS_APP",
   };
 }

@@ -217,6 +217,41 @@ export type TriggeredRuleDTO = {
   explanation: string;
 };
 
+export type UrlAnatomySegmentKey =
+  | "protocol"
+  | "subdomain"
+  | "domain"
+  | "tld"
+  | "path"
+  | "query";
+
+export type UrlAnatomyDTO = {
+  protocol: string;
+  subdomain: string;
+  registrableDomain: string;
+  domainName: string;
+  tld: string;
+  path: string;
+  query: string;
+  suspiciousSegment: UrlAnatomySegmentKey | null;
+  pointerReason: string | null;
+};
+
+export type MessageHighlightCategory =
+  | "urgency"
+  | "otp_request"
+  | "fake_authority"
+  | "threat"
+  | "link";
+
+export type MessageHighlightDTO = {
+  start: number;
+  end: number;
+  text: string;
+  category: MessageHighlightCategory;
+  explanation: string;
+};
+
 export type CheckResultDTO = {
   checkId?: string;
   checkerType: (typeof CHECKER_TYPES)[number];
@@ -226,4 +261,7 @@ export type CheckResultDTO = {
   recommendedActions: string[];
   disclaimer: string;
   bannerWarning?: string;
+  anatomy?: UrlAnatomyDTO;
+  highlights?: MessageHighlightDTO[];
+  relatedThreatType?: (typeof THREAT_TYPES)[number];
 };
