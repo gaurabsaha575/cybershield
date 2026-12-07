@@ -23,9 +23,9 @@ import { useToast } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { API_BASE } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const STORAGE_KEY = "cybershield_panic_state_v1";
 const GOLDEN_HOUR_SEC = 7200; // 2 hours
 

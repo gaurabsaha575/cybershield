@@ -19,7 +19,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import { detokenizeText, tokenizeSensitiveData, type TokenMap } from "@/lib/tokenizer";
 import { useA11y, useToast } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +27,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const DRAFT_KEY = "cybershield_complaint_pack_v1";
 
 interface ComplaintPack {

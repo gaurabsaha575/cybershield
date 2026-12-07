@@ -75,8 +75,45 @@ npx playwright test --config=apps/web/playwright.config.ts
 ---
 
 ## Deployment Guide
-- **Docker / VPS**: Use `docker-compose.yml` behind Nginx/Caddy with TLS (`COOKIE_SECURE=true`, strong `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`).
-- **Managed Cloud**: Deploy `apps/web` to **Vercel**, `apps/api` to **Render/Railway**, and PostgreSQL to **Neon/Supabase** using the environment variables documented in `.env.example`.
+
+### 1. Render (API Web Service via `render.yaml`)
+- **Build Command**:
+  ```bash
+  npm ci && npm run build --workspace=packages/shared && npm run db:generate --workspace=apps/api && npm run build --workspace=apps/api
+  ```
+- **Start Command**:
+  ```bash
+  npm run db:deploy --workspace=apps/api && npm run start --workspace=apps/api
+  ```
+- **Health Check Path**: `/api/health`
+- **Production Safety**: The API refuses to start if `NODE_ENV=production` and `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` contain placeholder values (`replace-with`, `dev-`, `change-this`) or are under 32 characters. `prisma/seed.ts` skips demo accounts in production unless `SEED_DEMO=true`.
+
+### 2. Vercel or Render (Web Frontend)
+- **Root Directory**: repo root (or `apps/web` with workspace build)
+- **Build Command**: `npm ci && npm run build --workspace=packages/shared && npm run build --workspace=apps/web`
+- **Start Command (Render)**: `npm run start --workspace=apps/web`
+- **Cross-Domain Cookies**: `apps/web/next.config.mjs` rewrites `/api/:path*` to `API_INTERNAL_URL`, so the browser sends all requests and `httpOnly` + `cs_csrf` cookies to the web domain as first-party cookies.
+
+### 3. Production Environment Variables
+| Variable | Service | Phase | Notes |
+|---|---|---|---|
+| `NEXT_PUBLIC_APP_NAME` | Web | **Build-time** | Platform name (default `CyberShield India`) |
+| `NEXT_PUBLIC_APP_URL` | Web & API | **Build-time / Runtime** | Public web URL (e.g. `https://cybershield.vercel.app`) |
+| `NEXT_PUBLIC_API_URL` | Web | **Build-time** | Leave empty `""` in prod so browser uses `/api/*` rewrite |
+| `API_INTERNAL_URL` | Web | **Runtime** | Render API URL (e.g. `https://cybershield-api.onrender.com`) |
+| `DATABASE_URL` | API | **Runtime** | PostgreSQL connection string |
+| `NODE_ENV` | API & Web | **Runtime** | `production` |
+| `COOKIE_SECURE` | API | **Runtime** | `true` behind HTTPS |
+| `CORS_ORIGIN` | API | **Runtime** | Public web origin (e.g. `https://cybershield.vercel.app`) |
+| `JWT_ACCESS_SECRET` | API | **Runtime** | Strong random secret (32+ chars) |
+| `JWT_REFRESH_SECRET` | API | **Runtime** | Strong random secret (32+ chars) |
+| `SEED_DEMO` | API | **Runtime** | `false` in prod (set `true` only to seed demo accounts) |
+| `AI_ENABLED` | API | **Runtime** | `true` or `false` (graceful fallback when `false`) |
+| `AI_PROVIDER` / `AI_MODEL` / `AI_API_KEY` | API | **Runtime** | Server-side AI credentials (never `NEXT_PUBLIC_`) |
+| `AI_DAILY_BUDGET` | API | **Runtime** | Daily token cap (e.g. `50000`) |
+
+### 4. Docker / VPS
+- Use `docker-compose.yml` behind Nginx/Caddy with TLS (`COOKIE_SECURE=true`, strong `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET`).
 
 ---
 

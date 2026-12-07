@@ -3,12 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Bot, PhoneCall, Send, Trash2 } from "lucide-react";
+import { API_BASE } from "@/lib/api";
 import { useA11y } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface Citation {
   title: string;

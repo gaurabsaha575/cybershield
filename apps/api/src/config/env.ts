@@ -53,6 +53,13 @@ export function validateProductionSecrets(parsed: z.infer<typeof envSchema>): vo
       "FATAL: Placeholder or weak JWT secrets are not allowed in production. Set strong JWT_ACCESS_SECRET and JWT_REFRESH_SECRET (min 32 chars)."
     );
   }
+
+  if (parsed.AI_ENABLED && parsed.AI_PROVIDER !== "mock") {
+    const badAiKey = !parsed.AI_API_KEY || placeholderMarkers.some((m) => parsed.AI_API_KEY.includes(m));
+    if (badAiKey) {
+      throw new Error("FATAL: AI_ENABLED=true in production requires a valid AI_API_KEY.");
+    }
+  }
 }
 
 export const env = envSchema.parse(process.env);

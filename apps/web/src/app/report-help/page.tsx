@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react";
 import { APP_CONFIG, type IncidentType } from "@cybershield/shared";
 import { CheckSquare, Download, ExternalLink, PhoneCall } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import { pickLocaleText, type LocalizedJson } from "@/lib/i18n";
 import { useMessages } from "@/lib/translations";
 import { useA11y } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface ReportGuideItem {
   id: string;

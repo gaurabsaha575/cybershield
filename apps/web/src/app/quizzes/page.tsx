@@ -4,14 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ThreatType } from "@cybershield/shared";
 import { Award, Clock, Download, Play, Trophy } from "lucide-react";
-import { apiFetch, ApiError } from "@/lib/api";
+import { API_BASE, apiFetch, ApiError } from "@/lib/api";
 import { pickLocaleText, type LocalizedJson } from "@/lib/i18n";
 import { useA11y, useAuth, useToast } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface QuestionItem {
   id: string;

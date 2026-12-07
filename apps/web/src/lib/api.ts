@@ -1,4 +1,7 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+export const API_BASE =
+  typeof window !== "undefined" && process.env.NODE_ENV === "production"
+    ? ""
+    : process.env.NEXT_PUBLIC_API_URL || "";
 
 function getCookie(name: string): string | null {
   if (typeof document === "undefined") return null;

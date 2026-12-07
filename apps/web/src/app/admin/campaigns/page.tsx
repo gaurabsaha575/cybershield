@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
-import { apiFetch, ApiError } from "@/lib/api";
+import { API_BASE, apiFetch, ApiError } from "@/lib/api";
 import { useAuth, useToast } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface CampaignRow {
   id: string;

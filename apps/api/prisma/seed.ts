@@ -11,47 +11,57 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Seeding CyberShield India database...");
 
-  const defaultPass = await argon2.hash("Shield@2026!", { type: argon2.argon2id });
+  const isProd = process.env.NODE_ENV === "production";
+  const allowDemoSeed = !isProd || process.env.SEED_DEMO === "true";
 
-  await prisma.user.upsert({
-    where: { email: "superadmin@cybershield.in" },
-    update: {},
-    create: {
-      email: "superadmin@cybershield.in",
-      name: "Super Admin",
-      passwordHash: defaultPass,
-      role: "SUPER_ADMIN",
-      language: "en",
-      emailVerifiedAt: new Date(),
-    },
-  });
+  if (allowDemoSeed) {
+    console.warn(
+      "[SECURITY WARNING] Seeding demo accounts with the default demo password. Disable SEED_DEMO or change passwords before exposing to the public."
+    );
+    const defaultPass = await argon2.hash("Shield@2026!", { type: argon2.argon2id });
 
-  await prisma.user.upsert({
-    where: { email: "admin@cybershield.in" },
-    update: {},
-    create: {
-      email: "admin@cybershield.in",
-      name: "Content Admin",
-      passwordHash: defaultPass,
-      role: "ADMIN",
-      language: "en",
-      emailVerifiedAt: new Date(),
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: "superadmin@cybershield.in" },
+      update: {},
+      create: {
+        email: "superadmin@cybershield.in",
+        name: "Super Admin",
+        passwordHash: defaultPass,
+        role: "SUPER_ADMIN",
+        language: "en",
+        emailVerifiedAt: new Date(),
+      },
+    });
 
-  await prisma.user.upsert({
-    where: { email: "citizen@cybershield.in" },
-    update: {},
-    create: {
-      email: "citizen@cybershield.in",
-      name: "Aarav Sharma",
-      passwordHash: defaultPass,
-      role: "USER",
-      language: "en",
-      emailVerifiedAt: new Date(),
-      leaderboardOptIn: true,
-    },
-  });
+    await prisma.user.upsert({
+      where: { email: "admin@cybershield.in" },
+      update: {},
+      create: {
+        email: "admin@cybershield.in",
+        name: "Content Admin",
+        passwordHash: defaultPass,
+        role: "ADMIN",
+        language: "en",
+        emailVerifiedAt: new Date(),
+      },
+    });
+
+    await prisma.user.upsert({
+      where: { email: "citizen@cybershield.in" },
+      update: {},
+      create: {
+        email: "citizen@cybershield.in",
+        name: "Aarav Sharma",
+        passwordHash: defaultPass,
+        role: "USER",
+        language: "en",
+        emailVerifiedAt: new Date(),
+        leaderboardOptIn: true,
+      },
+    });
+  } else {
+    console.log("Production mode detected (SEED_DEMO != true): skipping demo user accounts.");
+  }
 
   const brands = [
     { brandName: "State Bank of India (SBI)", category: "BANK", officialDomains: ["onlinesbi.sbi", "sbi.co.in"] },
