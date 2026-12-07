@@ -4,5 +4,10 @@
   "ctaLearn": "Start Learning",
   "ctaReport": "Victim? Call 1930 / Guide",
   "reportTitle": "1930 Reporting Guidance Wizard",
-  "reportSubtitle": "Select what happened to get immediate Golden Hour steps and a printable PDF checklist."
+  "reportSubtitle": "Select what happened to get immediate Golden Hour steps and a printable PDF checklist.",
+  "linkOfficialAction": "Type the bank's official website address yourself or use its official app. Never trust a link received by SMS, WhatsApp or email.",
+  "linkUrgentAction": "Do not enter passwords, OTP, card or UPI PIN on this page. If you already did, call your bank immediately and dial 1930.",
+  "linkBrandInDomainExp": "The website name contains a bank or agency brand name, but it is not an official website. Scammers copy brand names to trick you.",
+  "linkLookalikeExp": "This website name looks almost identical to a known brand or top domain but is spelled differently. Scammers register look-alike names to trick you.",
+  "linkScamKeywordsExp": "The domain or path contains high-pressure scam keywords (such as kyc, update, verify, login, refund, or claim)."
 }

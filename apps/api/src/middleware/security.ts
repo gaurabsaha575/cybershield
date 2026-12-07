@@ -64,6 +64,19 @@ export const checkerLimiter = rateLimit({
   },
 });
 
+export const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.NODE_ENV === "test" ? 200 : 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: "AI_RATE_LIMITED",
+      message: "AI request limit reached. Showing standard rule-based guidance instead.",
+    },
+  },
+});
+
 const CSRF_SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export function csrfProtection(req: Request, _res: Response, next: NextFunction): void {

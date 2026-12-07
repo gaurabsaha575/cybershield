@@ -32,6 +32,7 @@
     "pino-http": "^10.3.0",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
+    "tldts": "^7.6.6",
     "zod": "^3.23.8"
   },
   "devDependencies": {

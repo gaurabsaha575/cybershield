@@ -13,6 +13,7 @@ import {
   helmetMiddleware,
 } from "./middleware/security.js";
 import { adminRouter } from "./routes/admin.js";
+import { aiRouter } from "./routes/ai.js";
 import { authRouter } from "./routes/auth.js";
 import { checkersRouter } from "./routes/checkers.js";
 import { contactRouter } from "./routes/contact.js";
@@ -43,6 +44,7 @@ export function createApp() {
 
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   app.use("/api/health", healthRouter);
+  app.use("/api/ai", aiRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/lessons", lessonsRouter);
   app.use("/api/quizzes", quizzesRouter);

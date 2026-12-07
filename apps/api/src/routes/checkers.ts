@@ -18,7 +18,30 @@ import { sha256 } from "../utils/crypto.js";
 
 export const checkersRouter = Router();
 
+const CACHE_TTL_MS = 60_000;
+let brandsCache: { data: Array<{ brandName: string; officialDomains: string[] }>; expiresAt: number } | null = null;
+const patternCache = new Map<CheckerType, { data: PatternWeightMap; expiresAt: number }>();
+
+async function loadBrandsCached() {
+  const now = Date.now();
+  if (brandsCache && brandsCache.expiresAt > now) {
+    return brandsCache.data;
+  }
+  const data = await prisma.brandEntry.findMany({
+    where: { isActive: true },
+    select: { brandName: true, officialDomains: true },
+  });
+  brandsCache = { data, expiresAt: now + CACHE_TTL_MS };
+  return data;
+}
+
 async function loadPatternOverrides(checkerType: CheckerType): Promise<PatternWeightMap> {
+  const now = Date.now();
+  const cached = patternCache.get(checkerType);
+  if (cached && cached.expiresAt > now) {
+    return cached.data;
+  }
+
   const rows = await prisma.threatPattern.findMany({
     where: { checkerType },
     orderBy: { version: "desc" },
@@ -36,6 +59,7 @@ async function loadPatternOverrides(checkerType: CheckerType): Promise<PatternWe
       isActive: row.isActive,
     };
   }
+  patternCache.set(checkerType, { data: map, expiresAt: now + CACHE_TTL_MS });
   return map;
 }
 
@@ -48,27 +72,26 @@ checkersRouter.post(
     try {
       const { url, savePreview } = req.body;
       const [brands, overrides] = await Promise.all([
-        prisma.brandEntry.findMany({
-          where: { isActive: true },
-          select: { brandName: true, officialDomains: true },
-        }),
+        loadBrandsCached(),
         loadPatternOverrides("LINK"),
       ]);
 
       const result = evaluateLink(url, brands, overrides);
-      const log = await prisma.checkLog.create({
-        data: {
-          userId: req.user?.sub ?? null,
-          checkerType: "LINK",
-          inputHash: sha256(url),
-          redactedPreview: savePreview ? url.slice(0, 120) : null,
-          riskLevel: result.riskLevel,
-          score: result.score,
-          triggeredRulesJson: result.triggeredRules,
-        },
-      });
+      void prisma.checkLog
+        .create({
+          data: {
+            userId: req.user?.sub ?? null,
+            checkerType: "LINK",
+            inputHash: sha256(url),
+            redactedPreview: savePreview ? url.slice(0, 120) : null,
+            riskLevel: result.riskLevel,
+            score: result.score,
+            triggeredRulesJson: result.triggeredRules,
+          },
+        })
+        .catch(() => {});
 
-      res.json({ ...result, checkId: log.id });
+      res.json(result);
     } catch (err) {
       next(err);
     }
@@ -86,19 +109,21 @@ checkersRouter.post(
       const overrides = await loadPatternOverrides("MESSAGE");
       const result = evaluateMessage(text, overrides);
 
-      const log = await prisma.checkLog.create({
-        data: {
-          userId: req.user?.sub ?? null,
-          checkerType: "MESSAGE",
-          inputHash: sha256(text),
-          redactedPreview: savePreview ? `${text.slice(0, 80)}...` : null,
-          riskLevel: result.riskLevel,
-          score: result.score,
-          triggeredRulesJson: result.triggeredRules,
-        },
-      });
+      void prisma.checkLog
+        .create({
+          data: {
+            userId: req.user?.sub ?? null,
+            checkerType: "MESSAGE",
+            inputHash: sha256(text),
+            redactedPreview: savePreview ? `${text.slice(0, 80)}...` : null,
+            riskLevel: result.riskLevel,
+            score: result.score,
+            triggeredRulesJson: result.triggeredRules,
+          },
+        })
+        .catch(() => {});
 
-      res.json({ ...result, checkId: log.id });
+      res.json(result);
     } catch (err) {
       next(err);
     }
@@ -115,19 +140,21 @@ checkersRouter.post(
       const overrides = await loadPatternOverrides("DIGITAL_ARREST");
       const result = evaluateDigitalArrest(req.body, overrides);
 
-      const log = await prisma.checkLog.create({
-        data: {
-          userId: req.user?.sub ?? null,
-          checkerType: "DIGITAL_ARREST",
-          inputHash: sha256(JSON.stringify(req.body)),
-          redactedPreview: null,
-          riskLevel: result.riskLevel,
-          score: result.score,
-          triggeredRulesJson: result.triggeredRules,
-        },
-      });
+      void prisma.checkLog
+        .create({
+          data: {
+            userId: req.user?.sub ?? null,
+            checkerType: "DIGITAL_ARREST",
+            inputHash: sha256(JSON.stringify(req.body)),
+            redactedPreview: null,
+            riskLevel: result.riskLevel,
+            score: result.score,
+            triggeredRulesJson: result.triggeredRules,
+          },
+        })
+        .catch(() => {});
 
-      res.json({ ...result, checkId: log.id });
+      res.json(result);
     } catch (err) {
       next(err);
     }
@@ -144,19 +171,21 @@ checkersRouter.post(
       const overrides = await loadPatternOverrides("APP");
       const result = evaluateAppSafety(req.body, overrides);
 
-      const log = await prisma.checkLog.create({
-        data: {
-          userId: req.user?.sub ?? null,
-          checkerType: "APP",
-          inputHash: sha256(JSON.stringify(req.body)),
-          redactedPreview: req.body.savePreview && req.body.appName ? req.body.appName.slice(0, 60) : null,
-          riskLevel: result.riskLevel,
-          score: result.score,
-          triggeredRulesJson: result.triggeredRules,
-        },
-      });
+      void prisma.checkLog
+        .create({
+          data: {
+            userId: req.user?.sub ?? null,
+            checkerType: "APP",
+            inputHash: sha256(JSON.stringify(req.body)),
+            redactedPreview: req.body.savePreview && req.body.appName ? req.body.appName.slice(0, 60) : null,
+            riskLevel: result.riskLevel,
+            score: result.score,
+            triggeredRulesJson: result.triggeredRules,
+          },
+        })
+        .catch(() => {});
 
-      res.json({ ...result, checkId: log.id });
+      res.json(result);
     } catch (err) {
       next(err);
     }

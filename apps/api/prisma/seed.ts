@@ -68,6 +68,37 @@ async function main() {
     { brandName: "UIDAI Aadhaar", category: "GOVT", officialDomains: ["uidai.gov.in"] },
     { brandName: "EPFO", category: "GOVT", officialDomains: ["epfindia.gov.in"] },
     { brandName: "RBI", category: "GOVT", officialDomains: ["rbi.org.in"] },
+    { brandName: "DigiLocker", category: "GOVT", officialDomains: ["digilocker.gov.in"] },
+    { brandName: "IRCTC", category: "GOVT", officialDomains: ["irctc.co.in"] },
+    // GLOBAL_TECH
+    { brandName: "Microsoft", category: "GLOBAL_TECH", officialDomains: ["microsoft.com", "microsoftonline.com", "live.com", "office.com"] },
+    { brandName: "Google", category: "GLOBAL_TECH", officialDomains: ["google.com", "gmail.com", "accounts.google.com"] },
+    { brandName: "Apple", category: "GLOBAL_TECH", officialDomains: ["apple.com", "icloud.com"] },
+    { brandName: "Netflix", category: "GLOBAL_TECH", officialDomains: ["netflix.com"] },
+    // ECOMMERCE
+    { brandName: "Amazon", category: "ECOMMERCE", officialDomains: ["amazon.in", "amazon.com"] },
+    { brandName: "Flipkart", category: "ECOMMERCE", officialDomains: ["flipkart.com"] },
+    { brandName: "Meesho", category: "ECOMMERCE", officialDomains: ["meesho.com"] },
+    { brandName: "Myntra", category: "ECOMMERCE", officialDomains: ["myntra.com"] },
+    { brandName: "Zomato", category: "ECOMMERCE", officialDomains: ["zomato.com"] },
+    { brandName: "Swiggy", category: "ECOMMERCE", officialDomains: ["swiggy.com"] },
+    // SOCIAL
+    { brandName: "WhatsApp", category: "SOCIAL", officialDomains: ["whatsapp.com", "wa.me"] },
+    { brandName: "Instagram", category: "SOCIAL", officialDomains: ["instagram.com"] },
+    { brandName: "Facebook", category: "SOCIAL", officialDomains: ["facebook.com"] },
+    { brandName: "Telegram", category: "SOCIAL", officialDomains: ["telegram.org", "t.me"] },
+    // TELECOM
+    { brandName: "Jio", category: "TELECOM", officialDomains: ["jio.com"] },
+    { brandName: "Airtel", category: "TELECOM", officialDomains: ["airtel.in"] },
+    { brandName: "Vi (Vodafone Idea)", category: "TELECOM", officialDomains: ["myvi.in"] },
+    { brandName: "BSNL", category: "TELECOM", officialDomains: ["bsnl.co.in"] },
+    // COURIER
+    { brandName: "India Post", category: "COURIER", officialDomains: ["indiapost.gov.in"] },
+    { brandName: "Delhivery", category: "COURIER", officialDomains: ["delhivery.com"] },
+    { brandName: "BlueDart", category: "COURIER", officialDomains: ["bluedart.com"] },
+    { brandName: "DTDC", category: "COURIER", officialDomains: ["dtdc.in"] },
+    { brandName: "DHL", category: "COURIER", officialDomains: ["dhl.com"] },
+    { brandName: "FedEx", category: "COURIER", officialDomains: ["fedex.com"] },
   ];
 
   for (const b of brands) {

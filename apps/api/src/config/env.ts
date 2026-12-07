@@ -23,6 +23,17 @@ const envSchema = z.object({
     .optional()
     .transform((v) => v === "true"),
   NEXT_PUBLIC_APP_URL: z.string().default("http://localhost:3000"),
+
+  // AI Infrastructure (server-side only)
+  AI_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  AI_PROVIDER: z.enum(["gemini", "openai", "mock"]).default("gemini"),
+  AI_MODEL: z.string().default("gemini-2.0-flash"),
+  AI_API_KEY: z.string().optional().default(""),
+  AI_DAILY_BUDGET: z.coerce.number().int().nonnegative().default(50000),
+
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional().default(587),
   SMTP_USER: z.string().optional(),
@@ -30,7 +41,22 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default("noreply@cybershield.example.in"),
 });
 
+export function validateProductionSecrets(parsed: z.infer<typeof envSchema>): void {
+  if (parsed.NODE_ENV !== "production") return;
+
+  const placeholderMarkers = ["replace-with", "dev-", "change-this"];
+  const badAccess = placeholderMarkers.some((m) => parsed.JWT_ACCESS_SECRET.includes(m));
+  const badRefresh = placeholderMarkers.some((m) => parsed.JWT_REFRESH_SECRET.includes(m));
+
+  if (badAccess || badRefresh || parsed.JWT_ACCESS_SECRET.length < 32 || parsed.JWT_REFRESH_SECRET.length < 32) {
+    throw new Error(
+      "FATAL: Placeholder or weak JWT secrets are not allowed in production. Set strong JWT_ACCESS_SECRET and JWT_REFRESH_SECRET (min 32 chars)."
+    );
+  }
+}
+
 export const env = envSchema.parse(process.env);
+validateProductionSecrets(env);
 
 export const allowedOrigins = env.CORS_ORIGIN.split(",")
   .map((o) => o.trim())
