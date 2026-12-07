@@ -54,3 +54,15 @@
   - Verified live `/api/complaint-assistant/analyze` for Digital Arrest, UPI Fraud, and Fake Job stories + `/api/complaint-assistant/pdf`.
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+
+## Stage 6: Screenshot + QR Checker & Navbar Redesign
+- **Status**: Complete
+- **Done**:
+  - Redesigned `Navbar` (`apps/web/src/components/navbar.tsx`) with clean top-level links (`Learn`, `Checkers`, `Practice` dropdown, `Report Help`), a single `Panic / 1930` pill, and a compact Language & Accessibility popover.
+  - Built in-browser Screenshot OCR Checker (`apps/web/src/components/screenshot-checker.tsx`) using `tesseract.js` (`eng+hin`) with drag-drop, progress bar, editable extracted text, and automatic Message + Link checks without uploading images.
+  - Built in-browser QR Code Checker (`apps/web/src/components/qr-checker.tsx`) using `jsqr` (image upload + camera scan), UPI payment QR warning, and automatic Link Checker + URL Anatomy evaluation.
+  - Added pure extraction/classification helpers (`apps/web/src/lib/mediaExtract.ts`) and unit tests (`apps/web/src/tests/mediaExtract.test.ts`).
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (43/43), `npm run test --workspace=apps/web` (7/7, including `mediaExtract.test.ts`).
+- **Known Issues**:
+  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.

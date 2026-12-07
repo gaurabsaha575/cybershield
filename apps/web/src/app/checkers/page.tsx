@@ -5,14 +5,16 @@ import {
   DIGITAL_ARREST_WARNING,
   type CheckResultDTO,
 } from "@cybershield/shared";
-import { Link2, MessageSquareWarning, PhoneOff, Smartphone } from "lucide-react";
+import { ImageUp, Link2, MessageSquareWarning, PhoneOff, QrCode, Smartphone } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { QrChecker } from "@/components/qr-checker";
 import { RiskResultPanel } from "@/components/risk-result-panel";
+import { ScreenshotChecker } from "@/components/screenshot-checker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-type CheckerTab = "LINK" | "MESSAGE" | "DIGITAL_ARREST" | "APP";
+type CheckerTab = "LINK" | "MESSAGE" | "DIGITAL_ARREST" | "APP" | "SCREENSHOT" | "QR";
 
 const PERMISSION_OPTIONS = [
   { key: "READ_SMS", label: "Read SMS (OTPs & bank alerts)" },
@@ -86,12 +88,14 @@ export default function CheckersPage() {
       </div>
 
       {/* Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="tablist">
         {[
           { id: "LINK" as const, label: "Link Checker", icon: Link2 },
           { id: "MESSAGE" as const, label: "Message / SMS", icon: MessageSquareWarning },
           { id: "DIGITAL_ARREST" as const, label: "Digital Arrest", icon: PhoneOff },
           { id: "APP" as const, label: "App Safety", icon: Smartphone },
+          { id: "SCREENSHOT" as const, label: "Screenshot OCR", icon: ImageUp },
+          { id: "QR" as const, label: "QR Code", icon: QrCode },
         ].map((t) => {
           const Icon = t.icon;
           return (
@@ -348,6 +352,12 @@ export default function CheckersPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* 5. SCREENSHOT OCR */}
+      {tab === "SCREENSHOT" && <ScreenshotChecker />}
+
+      {/* 6. QR CODE CHECKER */}
+      {tab === "QR" && <QrChecker />}
 
       {result && (
         <RiskResultPanel
