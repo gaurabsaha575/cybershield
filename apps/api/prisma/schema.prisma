@@ -75,6 +75,7 @@ model User {
   checkLogs          CheckLog[]
   badges             UserBadge[]
   certificates       Certificate[]
+  trainerAttempts    TrainerAttempt[]
   auditLogs          AuditLog[]          @relation("AuditActor")
 
   @@index([email])
@@ -324,4 +325,37 @@ model ContactMessage {
   createdAt DateTime @default(now())
 
   @@index([status, createdAt])
+}
+
+model TrainerCharacter {
+  id                   String   @id @default(cuid())
+  slug                 String   @unique
+  title                Json
+  languages            String[]
+  openingLine          Json
+  tacticsJson          Json
+  failurePointsJson    Json
+  safetyWrapperVersion Int      @default(1)
+  fallbackScriptSlug   String
+  isActive             Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  attempts TrainerAttempt[]
+}
+
+model TrainerAttempt {
+  id                  String   @id @default(cuid())
+  userId              String
+  characterId         String
+  score               Int
+  outcome             String
+  debriefJson         Json
+  sharedSensitiveData Boolean  @default(false)
+  createdAt           DateTime @default(now())
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character TrainerCharacter @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

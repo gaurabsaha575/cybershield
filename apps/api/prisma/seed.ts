@@ -4,6 +4,7 @@ import { seedLessons } from "./seed-lessons.js";
 import { seedThreatPatterns } from "./seed-patterns.js";
 import { seedQuizzesAndScenarios } from "./seed-quizzes-scenarios.js";
 import { seedReportGuides } from "./seed-reports.js";
+import { seedTrainerCharacters } from "./seed-trainer.js";
 
 const prisma = new PrismaClient();
 
@@ -113,6 +114,7 @@ async function main() {
   await seedThreatPatterns(prisma);
   await seedQuizzesAndScenarios(prisma);
   await seedReportGuides(prisma);
+  await seedTrainerCharacters(prisma);
   console.log("Seed completed.");
 }
 

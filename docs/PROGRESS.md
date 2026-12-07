@@ -50,3 +50,16 @@
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
 
+## Stage 4: AI Roleplay Scam Trainer
+- **Status**: Complete
+- **Done**:
+  - Added `TrainerCharacter` and `TrainerAttempt` models to `apps/api/prisma/schema.prisma` and seeded 4 characters (`digital-arrest-verma`, `fake-bank-rahul`, `fake-courier-priya`, `fake-job-ananya`) in `apps/api/prisma/seed-trainer.ts`.
+  - Implemented `SHARED_SAFETY_WRAPPER`, prompt-injection/real-phone/OTP/STOP/distress guards, max-12-turn cap, and Zod-validated Debrief generator (`trainerDebriefSchema`) in `apps/api/src/ai/trainerSafety.ts`.
+  - Exposed `/api/trainer/characters`, `/api/trainer/turn`, and `/api/trainer/debrief` in `apps/api/src/routes/trainer.ts`.
+  - Built `/trainer` UI (`apps/web/src/app/trainer/page.tsx`) with 4-character picker, scripted fallback links, Web Speech voice I/O (`en-IN`/`hi-IN`/`kn-IN`), Distress Panic banner, "Report a problem" link, and category-scored Debrief card.
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, and `npm run test --workspace=apps/api` (39/39 tests passing across 8 files, including 6 tests in `trainer.test.ts`).
+  - Pushed schema and seeded 4 trainer characters into PostgreSQL.
+- **Known Issues**:
+  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+

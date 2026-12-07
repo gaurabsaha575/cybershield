@@ -23,6 +23,7 @@ import { lessonsRouter } from "./routes/lessons.js";
 import { quizzesRouter } from "./routes/quizzes.js";
 import { reportsRouter } from "./routes/reports.js";
 import { scenariosRouter } from "./routes/scenarios.js";
+import { trainerRouter } from "./routes/trainer.js";
 
 export function createApp() {
   const app = express();
@@ -47,6 +48,7 @@ export function createApp() {
   app.use("/api/health", healthRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/coach", coachRouter);
+  app.use("/api/trainer", trainerRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/lessons", lessonsRouter);
   app.use("/api/quizzes", quizzesRouter);
