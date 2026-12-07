@@ -76,6 +76,7 @@ model User {
   badges             UserBadge[]
   certificates       Certificate[]
   trainerAttempts    TrainerAttempt[]
+  questionStats      UserQuestionStat[]
   auditLogs          AuditLog[]          @relation("AuditActor")
 
   @@index([email])
@@ -358,4 +359,19 @@ model TrainerAttempt {
   character TrainerCharacter @relation(fields: [characterId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+model UserQuestionStat {
+  id             String   @id @default(cuid())
+  userId         String
+  questionId     String
+  wrongCount     Int      @default(0)
+  correctStreak  Int      @default(0)
+  nextReviewAt   DateTime @default(now())
+  lastAnsweredAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, nextReviewAt])
 }

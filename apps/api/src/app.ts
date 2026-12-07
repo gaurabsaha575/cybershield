@@ -20,6 +20,7 @@ import { coachRouter } from "./routes/coach.js";
 import { complaintAssistantRouter } from "./routes/complaintAssistant.js";
 import { contactRouter } from "./routes/contact.js";
 import { healthRouter } from "./routes/health.js";
+import { hygieneRouter } from "./routes/hygiene.js";
 import { lessonsRouter } from "./routes/lessons.js";
 import { quizzesRouter } from "./routes/quizzes.js";
 import { reportsRouter } from "./routes/reports.js";
@@ -53,6 +54,7 @@ export function createApp() {
   app.use("/api/trainer", trainerRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/lessons", lessonsRouter);
+  app.use("/api/hygiene", hygieneRouter);
   app.use("/api/quizzes", quizzesRouter);
   app.use("/api/scenarios", scenariosRouter);
   app.use("/api/reports", reportsRouter);

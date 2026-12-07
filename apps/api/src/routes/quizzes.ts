@@ -6,6 +6,7 @@ import { authenticate } from "../middleware/auth.js";
 import { AppError } from "../middleware/errorHandler.js";
 import { validateBody } from "../middleware/validate.js";
 import { generateOpaqueToken } from "../utils/crypto.js";
+import { computeNextReviewDate } from "../utils/hygieneEngine.js";
 import { scoreQuizAttempt } from "../utils/quizScoring.js";
 
 export const quizzesRouter = Router();
@@ -64,6 +65,33 @@ quizzesRouter.post(
           answersJson: graded.breakdown,
         },
       });
+
+      // Update spaced-repetition stats per question
+      const now = new Date();
+      for (const item of graded.breakdown) {
+        const existingStat = await prisma.userQuestionStat.findUnique({
+          where: { userId_questionId: { userId: req.user!.sub, questionId: item.questionId } },
+        });
+        const newStreak = item.isCorrect ? (existingStat?.correctStreak ?? 0) + 1 : 0;
+        const nextReviewAt = computeNextReviewDate(item.isCorrect, newStreak, now);
+        await prisma.userQuestionStat.upsert({
+          where: { userId_questionId: { userId: req.user!.sub, questionId: item.questionId } },
+          update: {
+            wrongCount: item.isCorrect ? existingStat?.wrongCount ?? 0 : (existingStat?.wrongCount ?? 0) + 1,
+            correctStreak: newStreak,
+            nextReviewAt,
+            lastAnsweredAt: now,
+          },
+          create: {
+            userId: req.user!.sub,
+            questionId: item.questionId,
+            wrongCount: item.isCorrect ? 0 : 1,
+            correctStreak: newStreak,
+            nextReviewAt,
+            lastAnsweredAt: now,
+          },
+        });
+      }
 
       // Award badges
       const badgeCodesToAward: string[] = ["FIRST_QUIZ"];

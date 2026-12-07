@@ -135,6 +135,12 @@ export function Navbar() {
             Report Help
           </Link>
 
+          {user && (
+            <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground">
+              Dashboard
+            </Link>
+          )}
+
           {user && (user.role === "ADMIN" || user.role === "SUPER_ADMIN") && (
             <Link href="/admin" className="font-semibold text-accent hover:underline">
               Admin

@@ -36,33 +36,28 @@
 ## Stage 5: "I've Been Scammed" Panic Mode
 - **Status**: Complete
 - **Done**:
-  - Added prominent **"I've Been Scammed"** button in desktop & mobile `Navbar` linking to `/panic`.
-  - Built `/panic` (`apps/web/src/app/panic/page.tsx`) and pure helpers (`apps/web/src/lib/panicHelpers.ts`): 5 incident types, 2-hour Golden Hour countdown timer, ordered checkboxes persisted in `localStorage`, copy-ready Bank Freeze Email/Call Script & Cybercrime Portal Complaint Summary, Print & PDF checklist export, click-to-call `tel:1930`, and `cybercrime.gov.in` link.
-- **Tested**:
-  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (39/39), `npm run test --workspace=apps/web` (3/3 in `panic.test.ts`).
-- **Known Issues**:
-  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+  - Added prominent **"I've Been Scammed"** button in desktop & mobile `Navbar` linking to `/panic`, 5 incident types, 2-hour Golden Hour countdown, `localStorage` checklist, copy-ready drafts, Print/PDF export, and `tel:1930`.
+- **Tested**: `npm run typecheck`, `npm run lint`, 39/39 API tests, 3/3 Web tests (`panic.test.ts`).
 
 ## Stage 5B: AI Complaint Assistant ("Report with AI help")
 - **Status**: Complete
 - **Done**:
-  - Built client-side reversible PII tokenizer (`apps/web/src/lib/tokenizer.ts`) replacing phones, emails, UPI IDs, UTR/TXN IDs, Aadhaar, PAN, accounts, URLs, and amounts with `[TOKEN_N]` before server transmission.
-  - Built `apps/api/src/ai/complaintEngine.ts` and `apps/api/src/routes/complaintAssistant.ts` (`/analyze`, `/pdf`, `/stats`): 1930 triage-first logic, 10 scam categories, Zod-validated `ComplaintPack`, retry + deterministic fallback, prompt-injection defence, and anonymous aggregate stats only.
-  - Built `/report-assistant` (`apps/web/src/app/report-assistant/page.tsx`) with voice I/O (`SpeechRecognition` + `speechSynthesis` in `en-IN`/`hi-IN`/`kn-IN`), editable portal-ordered Complaint Pack, copy-per-field, Copy All, PDF download, Bank Script, Family Alert, `localStorage` draft persistence, and 4 entry points (`Navbar`, `RiskResultPanel`, `/panic`, `/` hero).
-- **Tested**:
-  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (43/43), `npm run test --workspace=apps/web` (5/5, including `tokenizer.test.ts`).
-  - Verified live `/api/complaint-assistant/analyze` for Digital Arrest, UPI Fraud, and Fake Job stories + `/api/complaint-assistant/pdf`.
-- **Known Issues**:
-  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+  - Client-side reversible PII tokenizer, 1930 triage-first engine, 10 scam categories, Zod-validated `ComplaintPack`, PDF export, voice I/O, editable portal-ordered pack, and 4 entry points.
+- **Tested**: `npm run typecheck`, `npm run lint`, 43/43 API tests, 5/5 Web tests (`tokenizer.test.ts`), live 3-story verification.
 
 ## Stage 6: Screenshot + QR Checker & Navbar Redesign
 - **Status**: Complete
 - **Done**:
-  - Redesigned `Navbar` (`apps/web/src/components/navbar.tsx`) with clean top-level links (`Learn`, `Checkers`, `Practice` dropdown, `Report Help`), a single `Panic / 1930` pill, and a compact Language & Accessibility popover.
-  - Built in-browser Screenshot OCR Checker (`apps/web/src/components/screenshot-checker.tsx`) using `tesseract.js` (`eng+hin`) with drag-drop, progress bar, editable extracted text, and automatic Message + Link checks without uploading images.
-  - Built in-browser QR Code Checker (`apps/web/src/components/qr-checker.tsx`) using `jsqr` (image upload + camera scan), UPI payment QR warning, and automatic Link Checker + URL Anatomy evaluation.
-  - Added pure extraction/classification helpers (`apps/web/src/lib/mediaExtract.ts`) and unit tests (`apps/web/src/tests/mediaExtract.test.ts`).
+  - Clean Navbar redesign (`Practice` dropdown, `Panic / 1930` pill, Language & A11y popover), in-browser Screenshot OCR (`tesseract.js`), and QR Code Checker (`jsqr`).
+- **Tested**: `npm run typecheck`, `npm run lint`, 43/43 API tests, 7/7 Web tests (`mediaExtract.test.ts`).
+
+## Stage 7: Hygiene Score + Adaptive Learning
+- **Status**: Complete
+- **Done**:
+  - Added `UserQuestionStat` model in `apps/api/prisma/schema.prisma` and spaced-repetition intervals (`computeNextReviewDate`) in `apps/api/src/utils/hygieneEngine.ts`.
+  - Implemented `GET /api/hygiene/dashboard`, `GET /api/hygiene/daily-challenge`, and `POST /api/hygiene/daily-challenge/submit` in `apps/api/src/routes/hygiene.ts`, plus spaced-repetition updates on quiz submissions.
+  - Built `/dashboard` (`apps/web/src/app/dashboard/page.tsx`) with Overall Cyber Hygiene Score, Recharts `RadarChart`, consecutive-day Streak, Badges, Recommended Next card, and Daily 3-Question Challenge.
 - **Tested**:
-  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (43/43), `npm run test --workspace=apps/web` (7/7, including `mediaExtract.test.ts`).
+  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (46/46, including `hygiene.test.ts`), `npm run test --workspace=apps/web` (7/7).
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
