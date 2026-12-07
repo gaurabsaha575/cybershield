@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { APP_CONFIG, AWARENESS_DISCLAIMER } from "@cybershield/shared";
@@ -8,16 +9,39 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  GraduationCap,
   PhoneCall,
   SearchCheck,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
+import { pickLocaleText, type LocalizedJson } from "@/lib/i18n";
+import { useA11y, useToast } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
+interface ScamAlertData {
+  title: LocalizedJson;
+  summary: LocalizedJson;
+  sourceName: string;
+  sourceUrl: string;
+}
+
 export default function HomePage() {
+  const { locale } = useA11y();
+  const { toast } = useToast();
+  const [scamAlert, setScamAlert] = useState<ScamAlertData | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ alert: ScamAlertData | null }>("/api/campaigns/scam-of-the-week")
+      .then((res) => setScamAlert(res.alert))
+      .catch(() => setScamAlert(null));
+  }, []);
+
+  const familyShareText = `Family Cyber Safety Rule (${APP_CONFIG.name}): 1) Police/CBI NEVER arrest on video calls. 2) Never share OTP/PIN to receive money. 3) Never install .apk files from WhatsApp. If scammed, call 1930 immediately!`;
   const threats = [
     {
       title: "Phishing Links & Fake Messages",
@@ -98,6 +122,24 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Scam of the Week Banner */}
+      {scamAlert && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-10">
+          <div className="rounded-xl border border-amber-300 bg-amber-50/80 dark:border-amber-900 dark:bg-amber-950/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                Scam of the Week • {scamAlert.sourceName}
+              </p>
+              <p className="font-semibold text-sm sm:text-base">{pickLocaleText(scamAlert.title, locale)}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">{pickLocaleText(scamAlert.summary, locale)}</p>
+            </div>
+            <Link href="/checkers" className="shrink-0">
+              <Button variant="outline" size="sm">Check a Link / Message</Button>
+            </Link>
+          </div>
+        </section>
+      )}
+
       {/* 3 Core Threats */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -163,6 +205,64 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Family Protect Shareable Card + Campus Mode */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card className="border-accent/40">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Share2 className="h-5 w-5 text-accent" /> Family Protect Card
+              </CardTitle>
+              <CardDescription>
+                Share these 3 golden rules with parents, grandparents, and family WhatsApp groups.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="rounded-lg bg-secondary/50 p-3 text-xs sm:text-sm leading-relaxed">
+                {familyShareText}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(familyShareText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button variant="accent" size="sm">Share on WhatsApp</Button>
+                </a>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(familyShareText);
+                    toast("Family Protect card copied!", "success");
+                  }}
+                >
+                  Copy Message
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <GraduationCap className="h-5 w-5 text-accent" /> Campus &amp; Institution Mode
+              </CardTitle>
+              <CardDescription>
+                Run cyber-awareness drives for colleges, schools, and community centres with invite codes and privacy-safe aggregate reports.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href="/campus">
+                <Button variant="outline" size="sm">
+                  Join with Invite Code <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
         </div>
       </section>
     </div>

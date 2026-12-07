@@ -15,6 +15,7 @@ import {
 import { adminRouter } from "./routes/admin.js";
 import { aiRouter } from "./routes/ai.js";
 import { authRouter } from "./routes/auth.js";
+import { campusRouter } from "./routes/campus.js";
 import { checkersRouter } from "./routes/checkers.js";
 import { coachRouter } from "./routes/coach.js";
 import { complaintAssistantRouter } from "./routes/complaintAssistant.js";
@@ -55,6 +56,7 @@ export function createApp() {
   app.use("/api/auth", authRouter);
   app.use("/api/lessons", lessonsRouter);
   app.use("/api/hygiene", hygieneRouter);
+  app.use("/api/campaigns", campusRouter);
   app.use("/api/quizzes", quizzesRouter);
   app.use("/api/scenarios", scenariosRouter);
   app.use("/api/reports", reportsRouter);

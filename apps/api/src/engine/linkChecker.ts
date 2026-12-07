@@ -137,7 +137,8 @@ function hasCommonTypoTrick(candidate: string, target: string): boolean {
 export function evaluateLink(
   rawUrl: string,
   brands: BrandTarget[],
-  overrides: PatternWeightMap = {}
+  overrides: PatternWeightMap = {},
+  feedSets?: { hosts: Set<string>; urls: Set<string> }
 ): CheckResultDTO {
   const trimmed = rawUrl.trim();
   const hasExplicitHttp = /^http:\/\//i.test(trimmed);
@@ -188,6 +189,16 @@ export function evaluateLink(
   const host = parsed.hostname.toLowerCase();
   const registrableDomain = (getDomain(host) || host).toLowerCase();
   const regBase = registrableDomain.split(".")[0] ?? registrableDomain;
+
+  if (feedSets && (feedSets.urls.has(normalized.toLowerCase()) || feedSets.hosts.has(host))) {
+    addRule(
+      "LINK_THREAT_FEED_MATCH",
+      "Flagged in public phishing/malware feed (URLhaus / OpenPhish)",
+      45,
+      `The address '${host}' appears in a public cyber-threat intelligence feed of reported phishing or malware links.`,
+      HIGH_RISK_URGENT_ACTION
+    );
+  }
 
   let structuralSignalCount = 0;
   let hasComboSignal = false;

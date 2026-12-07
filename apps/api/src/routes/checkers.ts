@@ -11,6 +11,7 @@ import { evaluateAppSafety } from "../engine/appSafetyChecker.js";
 import { evaluateDigitalArrest } from "../engine/digitalArrestChecker.js";
 import { evaluateLink, type PatternWeightMap } from "../engine/linkChecker.js";
 import { evaluateMessage } from "../engine/messageChecker.js";
+import { getThreatFeedSets } from "../engine/threatFeeds.js";
 import { authenticate, optionalAuth } from "../middleware/auth.js";
 import { checkerLimiter } from "../middleware/security.js";
 import { validateBody } from "../middleware/validate.js";
@@ -71,12 +72,13 @@ checkersRouter.post(
   async (req, res, next) => {
     try {
       const { url, savePreview } = req.body;
-      const [brands, overrides] = await Promise.all([
+      const [brands, overrides, feedSets] = await Promise.all([
         loadBrandsCached(),
         loadPatternOverrides("LINK"),
+        getThreatFeedSets(),
       ]);
 
-      const result = evaluateLink(url, brands, overrides);
+      const result = evaluateLink(url, brands, overrides, feedSets);
       void prisma.checkLog
         .create({
           data: {

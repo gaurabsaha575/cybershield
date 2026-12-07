@@ -77,6 +77,7 @@ model User {
   certificates       Certificate[]
   trainerAttempts    TrainerAttempt[]
   questionStats      UserQuestionStat[]
+  campaignMembers    CampaignMember[]
   auditLogs          AuditLog[]          @relation("AuditActor")
 
   @@index([email])
@@ -374,4 +375,49 @@ model UserQuestionStat {
 
   @@unique([userId, questionId])
   @@index([userId, nextReviewAt])
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  title       String
+  institution String
+  inviteCode  String   @unique
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  members CampaignMember[]
+}
+
+model CampaignMember {
+  id         String   @id @default(cuid())
+  campaignId String
+  userId     String
+  joinedAt   DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, userId])
+  @@index([campaignId])
+}
+
+model ScamAlert {
+  id         String     @id @default(cuid())
+  title      Json
+  summary    Json
+  sourceName String
+  sourceUrl  String
+  threatType ThreatType
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+}
+
+model ThreatFeedUrl {
+  id        String   @id @default(cuid())
+  url       String   @unique
+  host      String
+  source    String
+  createdAt DateTime @default(now())
+
+  @@index([host])
 }

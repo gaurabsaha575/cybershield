@@ -115,6 +115,23 @@ async function main() {
   await seedQuizzesAndScenarios(prisma);
   await seedReportGuides(prisma);
   await seedTrainerCharacters(prisma);
+
+  const existingAlert = await prisma.scamAlert.count({ where: { isActive: true } });
+  if (existingAlert === 0) {
+    await prisma.scamAlert.create({
+      data: {
+        title: { en: "Fake 'Digital Arrest' Video Calls & e-Challan APKs" },
+        summary: {
+          en: "I4C warns citizens: No Police, CBI, ED, or Customs officer ever arrests anyone over WhatsApp/Skype video calls or demands verification transfers. Never install .apk files from SMS or WhatsApp.",
+        },
+        sourceName: "I4C (cybercrime.gov.in)",
+        sourceUrl: "https://cybercrime.gov.in",
+        threatType: "DIGITAL_ARREST",
+        isActive: true,
+      },
+    });
+  }
+
   console.log("Seed completed.");
 }
 

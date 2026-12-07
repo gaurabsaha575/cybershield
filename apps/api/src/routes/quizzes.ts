@@ -196,6 +196,31 @@ quizzesRouter.get("/leaderboard", async (_req, res, next) => {
   }
 });
 
+quizzesRouter.get("/certificates/verify/:code", async (req, res, next) => {
+  try {
+    const code = String(req.params.code).trim().toUpperCase();
+    const cert = await prisma.certificate.findUnique({
+      where: { certificateCode: code },
+      include: { user: { select: { name: true } } },
+    });
+
+    if (!cert) {
+      res.status(404).json({ valid: false, certificateCode: code });
+      return;
+    }
+
+    res.json({
+      valid: true,
+      certificateCode: cert.certificateCode,
+      title: cert.title,
+      holderName: cert.user.name,
+      issuedAt: cert.issuedAt,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 quizzesRouter.get("/certificates/:code/pdf", authenticate, async (req, res, next) => {
   try {
     const cert = await prisma.certificate.findFirst({

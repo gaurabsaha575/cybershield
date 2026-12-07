@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, ExternalLink, ShieldAlert, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ExternalLink, ShieldAlert, Volume2, VolumeX, XCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { pickLocaleText, type LocalizedJson } from "@/lib/i18n";
 import { useA11y, useAuth, useToast } from "@/components/providers";
@@ -37,6 +37,22 @@ export default function LessonDetailPage() {
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [marking, setMarking] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+
+  function toggleReadAloud() {
+    if (!lesson || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const text = `${pickLocaleText(lesson.title, locale)}. ${pickLocaleText(lesson.summary, locale)}. ${pickLocaleText(lesson.content.overview, locale)}`;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = locale === "hi" ? "hi-IN" : locale === "kn" ? "kn-IN" : "en-IN";
+    utter.onend = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utter);
+  }
 
   useEffect(() => {
     setLoading(true);
@@ -95,7 +111,13 @@ export default function LessonDetailPage() {
       </Link>
 
       <div className="space-y-3">
-        <Badge variant="secondary">{lesson.threatType.replace("_", " ")}</Badge>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge variant="secondary">{lesson.threatType.replace("_", " ")}</Badge>
+          <Button variant="outline" size="sm" onClick={toggleReadAloud}>
+            {speaking ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-accent" />}
+            {speaking ? "Stop Reading" : "Listen (Read Aloud)"}
+          </Button>
+        </div>
         <h1 className="text-3xl sm:text-4xl font-bold">{pickLocaleText(lesson.title, locale)}</h1>
         <p className="text-lg text-muted-foreground">{pickLocaleText(lesson.summary, locale)}</p>
       </div>
