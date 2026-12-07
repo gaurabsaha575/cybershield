@@ -61,3 +61,16 @@
   - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (46/46, including `hygiene.test.ts`), `npm run test --workspace=apps/web` (7/7).
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+
+## Stage 8: Campus Mode + Trust Features
+- **Status**: Complete
+- **Done**:
+  - Added `Campaign`, `CampaignMember`, `ScamAlert`, and `ThreatFeedUrl` models in `apps/api/prisma/schema.prisma`.
+  - Built Campus Mode APIs (`apps/api/src/routes/campus.ts`): admin campaign creation, invite-code joining, privacy-safe aggregate class reports, and CSV/PDF exports.
+  - Added public certificate verification (`GET /api/quizzes/certificates/verify/:code` & `/verify/[code]`).
+  - Added **Scam of the Week** banner & **Family Protect Card** (WhatsApp share + copy) on `/`, plus **Listen (Read Aloud)** (`en-IN`/`hi-IN`/`kn-IN`) on `/learn/[slug]`.
+  - Integrated URLhaus & OpenPhish threat feeds (`apps/api/src/engine/threatFeeds.ts`) into `evaluateLink` (`LINK_THREAT_FEED_MATCH`) with DB caching and graceful rules-only fallback.
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (48/48, including `stage8.test.ts`), `npm run test --workspace=apps/web` (7/7).
+- **Known Issues**:
+  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
