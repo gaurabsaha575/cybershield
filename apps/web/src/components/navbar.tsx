@@ -41,6 +41,7 @@ export function Navbar() {
     { href: "/learn", label: "Learn" },
     { href: "/checkers", label: "Checkers" },
     { href: "/quizzes", label: "Quizzes & Scenarios" },
+    { href: "/coach", label: "Scam Coach" },
     { href: "/report-help", label: "Report 1930" },
     { href: "/threats", label: "Threat Library" },
   ];

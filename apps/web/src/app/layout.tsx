@@ -5,6 +5,7 @@ import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { AppProviders } from "@/components/providers";
 import { PwaRegister } from "@/components/pwa-register";
+import { ScamCoachWidget } from "@/components/scam-coach-widget";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -40,6 +41,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <ScamCoachWidget />
         </AppProviders>
       </body>
     </html>

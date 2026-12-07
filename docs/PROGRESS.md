@@ -37,3 +37,16 @@
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
 
+## Stage 3: Grounded Scam Coach Chatbot
+- **Status**: Complete
+- **Done**:
+  - Built grounded retrieval over published `Lesson`, `ReportGuide`, and `ThreatPattern` records (`apps/api/src/ai/coachRetrieval.ts`).
+  - Added victim urgency detection (`detectVictimUrgency` -> surfaces 1930 & `cybercrime.gov.in` first) and legal/recovery-promise refusal (`detectLegalOrRecoveryRequest`).
+  - Implemented streaming SSE endpoint `POST /api/coach/chat` (`apps/api/src/routes/coach.ts`) with PII redaction, `aiLimiter`, lesson citations, and grounded non-AI fallback.
+  - Built `/coach` page (`apps/web/src/app/coach/page.tsx`) and floating `ScamCoachWidget` (`apps/web/src/components/scam-coach-widget.tsx`) with suggested questions, clear-chat button, session-only privacy, and clickable citations.
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, and `npm run test --workspace=apps/api` (33/33 tests passing across 7 files, including 4 new tests in `coach.test.ts`).
+  - Verified live SSE streaming from `POST /api/coach/chat` on `http://localhost:4000`.
+- **Known Issues**:
+  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+
