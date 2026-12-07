@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { APP_CONFIG, LOCALES, type SupportedLocale } from "@cybershield/shared";
 import {
+  AlertOctagon,
   Contrast,
   Menu,
   Moon,
@@ -97,6 +98,12 @@ export function Navbar() {
         </div>
 
         <div className="hidden lg:flex items-center gap-2">
+          <Link href="/panic">
+            <Button variant="destructive" size="sm" className="font-semibold">
+              <AlertOctagon className="h-4 w-4" />
+              I&apos;ve Been Scammed
+            </Button>
+          </Link>
           <div className="flex items-center rounded-lg border border-border p-0.5" role="group" aria-label="Language switcher">
             {LOCALES.map((loc) => (
               <button
@@ -186,6 +193,12 @@ export function Navbar() {
 
       {mobileOpen && (
         <div className="lg:hidden border-t border-border bg-background px-4 py-4 space-y-3">
+          <Link href="/panic" onClick={() => setMobileOpen(false)} className="block">
+            <Button variant="destructive" className="w-full font-semibold">
+              <AlertOctagon className="h-4 w-4" />
+              I&apos;ve Been Scammed (Panic Mode)
+            </Button>
+          </Link>
           <div className="flex flex-col gap-2">
             {navLinks.map((item) => (
               <Link
