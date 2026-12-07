@@ -241,7 +241,14 @@ export function RiskResultPanel({
               <Info className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{result.disclaimer}</span>
             </div>
-            <Link href="/report-help" className="shrink-0">
+            <Link
+              href={
+                inputPreview
+                  ? `/report-assistant?prefill=${encodeURIComponent(inputPreview.slice(0, 500))}`
+                  : "/report-assistant"
+              }
+              className="shrink-0"
+            >
               <Button variant="destructive" size="sm">
                 <Flag className="h-3.5 w-3.5" />
                 Report this

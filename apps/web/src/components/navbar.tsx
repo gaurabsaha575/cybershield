@@ -98,6 +98,11 @@ export function Navbar() {
         </div>
 
         <div className="hidden lg:flex items-center gap-2">
+          <Link href="/report-assistant">
+            <Button variant="outline" size="sm" className="font-semibold border-accent text-accent">
+              Report with AI help
+            </Button>
+          </Link>
           <Link href="/panic">
             <Button variant="destructive" size="sm" className="font-semibold">
               <AlertOctagon className="h-4 w-4" />

@@ -78,6 +78,11 @@ export default function HomePage() {
                   Start Learning
                 </Button>
               </Link>
+              <Link href="/report-assistant">
+                <Button size="lg" variant="secondary">
+                  Report with AI help
+                </Button>
+              </Link>
               <Link href="/report-help">
                 <Button size="lg" variant="destructive">
                   <PhoneCall className="h-5 w-5" />

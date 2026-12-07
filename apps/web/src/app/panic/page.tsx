@@ -155,6 +155,11 @@ export default function PanicModePage() {
               <Download className="h-4 w-4" /> Download PDF
             </Button>
           </a>
+          <a href="/report-assistant">
+            <Button variant="accent" size="lg">
+              Report with AI Help
+            </Button>
+          </a>
         </div>
       </div>
 

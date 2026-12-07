@@ -42,3 +42,15 @@
   - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (39/39), `npm run test --workspace=apps/web` (3/3 in `panic.test.ts`).
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+
+## Stage 5B: AI Complaint Assistant ("Report with AI help")
+- **Status**: Complete
+- **Done**:
+  - Built client-side reversible PII tokenizer (`apps/web/src/lib/tokenizer.ts`) replacing phones, emails, UPI IDs, UTR/TXN IDs, Aadhaar, PAN, accounts, URLs, and amounts with `[TOKEN_N]` before server transmission.
+  - Built `apps/api/src/ai/complaintEngine.ts` and `apps/api/src/routes/complaintAssistant.ts` (`/analyze`, `/pdf`, `/stats`): 1930 triage-first logic, 10 scam categories, Zod-validated `ComplaintPack`, retry + deterministic fallback, prompt-injection defence, and anonymous aggregate stats only.
+  - Built `/report-assistant` (`apps/web/src/app/report-assistant/page.tsx`) with voice I/O (`SpeechRecognition` + `speechSynthesis` in `en-IN`/`hi-IN`/`kn-IN`), editable portal-ordered Complaint Pack, copy-per-field, Copy All, PDF download, Bank Script, Family Alert, `localStorage` draft persistence, and 4 entry points (`Navbar`, `RiskResultPanel`, `/panic`, `/` hero).
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (43/43), `npm run test --workspace=apps/web` (5/5, including `tokenizer.test.ts`).
+  - Verified live `/api/complaint-assistant/analyze` for Digital Arrest, UPI Fraud, and Fake Job stories + `/api/complaint-assistant/pdf`.
+- **Known Issues**:
+  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.

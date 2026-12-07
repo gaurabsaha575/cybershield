@@ -17,6 +17,7 @@ import { aiRouter } from "./routes/ai.js";
 import { authRouter } from "./routes/auth.js";
 import { checkersRouter } from "./routes/checkers.js";
 import { coachRouter } from "./routes/coach.js";
+import { complaintAssistantRouter } from "./routes/complaintAssistant.js";
 import { contactRouter } from "./routes/contact.js";
 import { healthRouter } from "./routes/health.js";
 import { lessonsRouter } from "./routes/lessons.js";
@@ -48,6 +49,7 @@ export function createApp() {
   app.use("/api/health", healthRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/coach", coachRouter);
+  app.use("/api/complaint-assistant", complaintAssistantRouter);
   app.use("/api/trainer", trainerRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/lessons", lessonsRouter);
