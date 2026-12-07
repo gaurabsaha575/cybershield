@@ -4,6 +4,7 @@ import { prisma } from "../config/prisma.js";
 import { authenticate } from "../middleware/auth.js";
 import { AppError } from "../middleware/errorHandler.js";
 import { validateBody } from "../middleware/validate.js";
+import { evaluateScenarioPath, type ScenarioScript } from "../utils/scenarioEngine.js";
 
 export const scenariosRouter = Router();
 
@@ -46,38 +47,16 @@ scenariosRouter.post(
         throw new AppError(404, "Scenario not found", "NOT_FOUND");
       }
 
-      const nodesData = scenario.nodesJson as {
-        nodes: Record<
-          string,
-          { choices: Array<{ id: string; points: number; feedback: string }> }
-        >;
-      };
+      const script = scenario.nodesJson as unknown as ScenarioScript;
+      const evaluated = evaluateScenarioPath(script, req.body.path);
 
-      let totalScore = 0;
-      const feedbackLog: Array<{ nodeId: string; choiceId: string; points: number; feedback: string }> = [];
-
-      for (const step of req.body.path as Array<{ nodeId: string; choiceId: string }>) {
-        const node = nodesData.nodes[step.nodeId];
-        const choice = node?.choices.find((c) => c.id === step.choiceId);
-        if (choice) {
-          totalScore += choice.points;
-          feedbackLog.push({
-            nodeId: step.nodeId,
-            choiceId: step.choiceId,
-            points: choice.points,
-            feedback: choice.feedback,
-          });
-        }
-      }
-
-      const cappedScore = Math.min(100, totalScore);
       const attempt = await prisma.scenarioAttempt.create({
         data: {
           userId: req.user!.sub,
           scenarioId: scenario.id,
-          score: cappedScore,
-          maxScore: 100,
-          pathJson: feedbackLog,
+          score: evaluated.score,
+          maxScore: evaluated.maxScore,
+          pathJson: evaluated.timeline,
         },
       });
 
@@ -90,7 +69,12 @@ scenariosRouter.post(
         });
       }
 
-      res.status(201).json({ attempt, feedbackLog });
+      res.status(201).json({
+        attempt,
+        feedbackLog: evaluated.timeline,
+        redFlagsCaught: evaluated.redFlagsCaught,
+        redFlagsMissed: evaluated.redFlagsMissed,
+      });
     } catch (err) {
       next(err);
     }

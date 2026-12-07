@@ -25,3 +25,15 @@
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host; UI verified via Next.js build/typecheck and live API responses.
 
+## Stage 2: Immersive Scripted Simulations
+- **Status**: Complete
+- **Done**:
+  - Built deterministic branching scenario engine (`evaluateScenarioPath` in `apps/api/src/utils/scenarioEngine.ts`) tracking score, decision timeline, `redFlagsCaught`, and `redFlagsMissed`.
+  - Seeded 10 multi-branch simulation scripts (2 per type) in `apps/api/prisma/seed-quizzes-scenarios.ts`: Digital Arrest (`VIDEO_CALL` with officer ID, countdown timer, fake warrant popup), UPI Collect (`UPI_COLLECT`), Fake APK (`APP_INSTALL` with Android permission prompts), Fake Courier/Customs (`COURIER_CHAT`), and Fake Job Offer (`JOB_CHAT`).
+  - Built immersive channel-specific UIs + `"SIMULATION"` labels + annotated Debrief screen (timeline replay, red flags caught/missed, score, Try Again, related lessons, 1930 CTA) in `apps/web/src/app/scenarios/[slug]/page.tsx`.
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, and `npm run test --workspace=apps/api` (29/29 tests passing across 6 files, including `scenario.test.ts`).
+  - Seeded database and verified `GET /api/scenarios` returns all 10 simulation scripts on `http://localhost:4000`.
+- **Known Issues**:
+  - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+
