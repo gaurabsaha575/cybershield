@@ -19,7 +19,7 @@
     "db:seed": "npm run db:seed --workspace=apps/api"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "22.x"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
