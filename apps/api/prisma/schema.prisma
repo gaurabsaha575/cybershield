@@ -421,3 +421,214 @@ model ThreatFeedUrl {
 
   @@index([host])
 }
+
+// ==========================================
+// FRAUD RADAR (Live Sourced Scam-Alert Feed)
+// ==========================================
+
+enum RadarSourceType {
+  RSS
+  ATOM
+  SEARCH_QUERY
+  WEBPAGE_WATCH
+}
+
+enum RadarTrustTier {
+  OFFICIAL
+  REPUTABLE_MEDIA
+  COMMUNITY
+}
+
+enum RadarCategory {
+  PHISHING
+  DIGITAL_ARREST
+  MALICIOUS_APP
+  UPI_PAYMENT_FRAUD
+  INVESTMENT_TASK_SCAM
+  JOB_SCAM
+  COURIER_CUSTOMS
+  LOAN_APP
+  SOCIAL_ENGINEERING
+  SEXTORTION
+  OTHER
+}
+
+enum RadarAlertStatus {
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  CORRECTED
+  WITHDRAWN
+}
+
+enum RadarVerificationLevel {
+  OFFICIAL_ADVISORY
+  MULTI_SOURCE_CONFIRMED
+  SINGLE_SOURCE_REVIEW
+}
+
+enum RadarRelevanceStatus {
+  PENDING
+  RELEVANT
+  IRRELEVANT
+}
+
+enum RadarReactionType {
+  HELPED
+  SAW_THIS
+}
+
+model RadarSource {
+  id            String          @id @default(cuid())
+  name          String
+  type          RadarSourceType
+  url           String          @unique
+  trustTier     RadarTrustTier
+  language      String          @default("en")
+  isActive      Boolean         @default(true)
+  etag          String?
+  lastModified  String?
+  lastFetchedAt DateTime?
+  failureCount  Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+
+  items RadarItem[]
+
+  @@index([isActive, deletedAt])
+}
+
+model RadarQuery {
+  id        String    @id @default(cuid())
+  query     String    @unique
+  language  String    @default("en")
+  isActive  Boolean   @default(true)
+  lastRunAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model RadarCluster {
+  id        String   @id @default(cuid())
+  topicKey  String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items  RadarItem[]
+  alerts RadarAlert[]
+}
+
+model RadarItem {
+  id              String               @id @default(cuid())
+  sourceId        String
+  canonicalUrl    String               @unique
+  originalUrl     String
+  title           String
+  snippet         String
+  publishedAt     DateTime?
+  contentHash     String
+  clusterId       String?
+  relevanceStatus RadarRelevanceStatus @default(PENDING)
+  relevanceReason String?
+  createdAt       DateTime             @default(now())
+
+  source       RadarSource        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  cluster      RadarCluster?      @relation(fields: [clusterId], references: [id], onDelete: SetNull)
+  alertSources RadarAlertSource[]
+
+  @@index([contentHash])
+  @@index([relevanceStatus, createdAt])
+}
+
+model RadarAlert {
+  id                     String                 @id @default(cuid())
+  slug                   String                 @unique
+  clusterId              String?
+  title                  String
+  category               RadarCategory
+  severity               RiskLevel
+  verificationLevel      RadarVerificationLevel
+  confidence             Int
+  status                 RadarAlertStatus       @default(PENDING_REVIEW)
+  summary                String
+  howItWorksJson         Json
+  redFlagsJson           Json
+  whoIsTargetedJson      Json
+  whatToDoJson           Json
+  impersonatedBrandsJson Json
+  regionsJson            Json
+  translationsJson       Json?
+  version                Int                    @default(1)
+  isPinned               Boolean                @default(false)
+  correctionNote         String?
+  publishedAt            DateTime?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+  deletedAt              DateTime?
+
+  cluster   RadarCluster?       @relation(fields: [clusterId], references: [id], onDelete: SetNull)
+  versions  RadarAlertVersion[]
+  sources   RadarAlertSource[]
+  reactions RadarReaction[]
+
+  @@index([status, publishedAt])
+  @@index([category, severity])
+  @@index([deletedAt])
+}
+
+model RadarAlertVersion {
+  id            String   @id @default(cuid())
+  alertId       String
+  version       Int
+  changeSummary String
+  snapshotJson  Json
+  createdAt     DateTime @default(now())
+
+  alert RadarAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+
+  @@index([alertId, version])
+}
+
+model RadarAlertSource {
+  id           String         @id @default(cuid())
+  alertId      String
+  itemId       String?
+  sourceName   String
+  sourceDomain String
+  sourceUrl    String
+  trustTier    RadarTrustTier
+  publishedAt  DateTime?
+
+  alert RadarAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  item  RadarItem? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@index([alertId])
+}
+
+model RadarRunLog {
+  id            String    @id @default(cuid())
+  status        String
+  itemsFetched  Int       @default(0)
+  itemsNew      Int       @default(0)
+  alertsCreated Int       @default(0)
+  alertsUpdated Int       @default(0)
+  failuresCount Int       @default(0)
+  tokensUsed    Int       @default(0)
+  errorSummary  String?
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+
+  @@index([startedAt])
+}
+
+model RadarReaction {
+  id      String            @id @default(cuid())
+  alertId String
+  type    RadarReactionType
+  count   Int               @default(0)
+
+  alert RadarAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+
+  @@unique([alertId, type])
+}

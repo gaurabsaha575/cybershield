@@ -13,6 +13,7 @@ import {
   helmetMiddleware,
 } from "./middleware/security.js";
 import { adminRouter } from "./routes/admin.js";
+import { adminRadarRouter } from "./routes/adminRadar.js";
 import { aiRouter } from "./routes/ai.js";
 import { authRouter } from "./routes/auth.js";
 import { campusRouter } from "./routes/campus.js";
@@ -62,6 +63,7 @@ export function createApp() {
   app.use("/api/reports", reportsRouter);
   app.use("/api/check", checkersRouter);
   app.use("/api/contact", contactRouter);
+  app.use("/api/admin/radar", adminRadarRouter);
   app.use("/api/admin", adminRouter);
 
   app.use((_req, res) => {

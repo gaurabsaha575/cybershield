@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, ClipboardList, GraduationCap, ShieldAlert, Users, BarChart3, History } from "lucide-react";
+import { BookOpen, ClipboardList, GraduationCap, Radio, ShieldAlert, Users, BarChart3, History } from "lucide-react";
 import { useAuth } from "@/components/providers";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -25,6 +25,7 @@ export default function AdminHubPage() {
     { href: "/admin/lessons", title: "Lessons CMS", desc: "Create, edit, and publish awareness lessons.", icon: BookOpen },
     { href: "/admin/patterns", title: "Threat Patterns", desc: "Manage versioned rules for the 4 threat checkers.", icon: ShieldAlert },
     { href: "/admin/quizzes", title: "Quiz Bank", desc: "Add and update timed quiz questions.", icon: ClipboardList },
+    { href: "/admin/radar", title: "Fraud Radar", desc: "Manage sourced scam feeds, review queue, and radar runs.", icon: Radio },
     { href: "/admin/campaigns", title: "Campus & Trust", desc: "Manage campus campaigns, Scam of the Week, and threat feeds.", icon: GraduationCap },
     { href: "/admin/analytics", title: "Analytics & Exports", desc: "Engagement, failed topics, CSV/PDF reports.", icon: BarChart3 },
     { href: "/admin/users", title: "Users & Roles", desc: "Manage citizen and admin roles.", icon: Users },

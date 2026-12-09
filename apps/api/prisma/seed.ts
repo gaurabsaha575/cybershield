@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { seedLessons } from "./seed-lessons.js";
 import { seedThreatPatterns } from "./seed-patterns.js";
 import { seedQuizzesAndScenarios } from "./seed-quizzes-scenarios.js";
+import { seedRadar } from "./seed-radar.js";
 import { seedReportGuides } from "./seed-reports.js";
 import { seedTrainerCharacters } from "./seed-trainer.js";
 
@@ -125,6 +126,7 @@ async function main() {
   await seedQuizzesAndScenarios(prisma);
   await seedReportGuides(prisma);
   await seedTrainerCharacters(prisma);
+  await seedRadar(prisma);
 
   const existingAlert = await prisma.scamAlert.count({ where: { isActive: true } });
   if (existingAlert === 0) {

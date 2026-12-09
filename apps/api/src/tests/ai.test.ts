@@ -147,6 +147,12 @@ describe("Stage 0: AI Guardrails, Prompt Injection & Graceful Fallback", () => {
         AI_MODEL: "gemini-2.0-flash",
         AI_API_KEY: "",
         AI_DAILY_BUDGET: 50000,
+        SEARCH_PROVIDER: "none",
+        SEARCH_API_KEY: "",
+        RADAR_CRON_SECRET: "",
+        RADAR_AUTO_PUBLISH: true,
+        RADAR_LOCAL_CRON: false,
+        RADAR_MIN_CONFIDENCE: 70,
         SMTP_PORT: 587,
         EMAIL_FROM: "noreply@cybershield.example.in",
       })

@@ -34,6 +34,20 @@ const envSchema = z.object({
   AI_API_KEY: z.string().optional().default(""),
   AI_DAILY_BUDGET: z.coerce.number().int().nonnegative().default(50000),
 
+  // Fraud Radar & Search Discovery
+  SEARCH_PROVIDER: z.enum(["none", "serper", "brave"]).default("none"),
+  SEARCH_API_KEY: z.string().optional().default(""),
+  RADAR_CRON_SECRET: z.string().optional().default(""),
+  RADAR_AUTO_PUBLISH: z
+    .string()
+    .optional()
+    .transform((v) => v !== "false"),
+  RADAR_LOCAL_CRON: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  RADAR_MIN_CONFIDENCE: z.coerce.number().int().min(0).max(100).default(70),
+
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional().default(587),
   SMTP_USER: z.string().optional(),

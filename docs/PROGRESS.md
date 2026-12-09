@@ -74,3 +74,16 @@
   - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (48/48, including `stage8.test.ts`), `npm run test --workspace=apps/web` (7/7).
 - **Known Issues**:
   - Automated Chrome DevTools browser attachment remains unavailable unless Chrome remote debugging is enabled on the host.
+
+## Fraud Radar — Step A: Schema, Source Registry, Fetchers & Dedupe
+- **Status**: Complete
+- **Done**:
+  - Added Fraud Radar Prisma models (`RadarSource`, `RadarQuery`, `RadarCluster`, `RadarItem`, `RadarAlert`, `RadarAlertVersion`, `RadarAlertSource`, `RadarRunLog`, `RadarReaction`) in `apps/api/prisma/schema.prisma`.
+  - Built SSRF guard (`apps/api/src/radar/ssrfGuard.ts`), URL canonicalisation + content hash + title similarity (`apps/api/src/radar/dedupe.ts`), robots.txt-respecting RSS/Atom/Webpage fetcher with conditional ETag/Last-Modified, per-domain rate limit & 300-char snippet cap (`apps/api/src/radar/fetcher.ts`), and `SearchProvider` interface (`apps/api/src/radar/searchProvider.ts`).
+  - Seeded live-verified Indian sources + rotating queries (`apps/api/prisma/seed-radar.ts`; skipped unreachable PIB RSS with warning).
+  - Built `/api/admin/radar` CRUD + live source test endpoint (`apps/api/src/routes/adminRadar.ts`) and `/admin/radar` UI (`apps/web/src/app/admin/radar/page.tsx`).
+- **Tested**:
+  - `npm run typecheck`, `npm run lint`, `npm run test --workspace=apps/api` (52/52, including 4 tests in `radarStepA.test.ts`), `npm run test --workspace=apps/web` (7/7).
+  - Pushed schema and verified live source seeding against Neon PostgreSQL.
+- **Known Issues**:
+  - PIB India Official RSS (`pib.gov.in`) was unreachable during seed verification and skipped automatically. Automated Chrome DevTools attachment remains unavailable unless Chrome remote debugging is enabled on the host.
