@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Bot, PhoneCall, Send, Trash2 } from "lucide-react";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import { useA11y } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,60 +54,124 @@ export function ScamCoachChat({ compact = false }: { compact?: boolean }) {
     setStreaming(true);
 
     try {
-      const res = await fetch(`${API_BASE}/api/coach/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed, locale }),
-      });
+      const useNonStreamingFirst = process.env.NODE_ENV === "production";
+      let receivedAnyContent = false;
 
-      if (!res.ok || !res.body) {
-        throw new Error("Coach unavailable");
-      }
+      if (!useNonStreamingFirst) {
+        try {
+          const controller = new AbortController();
+          const timer = window.setTimeout(() => controller.abort(), 12000);
+          const res = await fetch(`${API_BASE}/api/coach/chat`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: trimmed, locale, stream: true }),
+            signal: controller.signal,
+          });
+          window.clearTimeout(timer);
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-
-        const events = buffer.split("\n\n");
-        buffer = events.pop() || "";
-
-        for (const ev of events) {
-          const line = ev.trim();
-          if (!line.startsWith("data: ")) continue;
-          const payload = JSON.parse(line.slice(6)) as {
-            type: string;
-            text?: string;
-            citations?: Citation[];
-            victimUrgent?: boolean;
-            label?: string;
-          };
-
-          if (payload.type === "meta") {
+          const ct = res.headers.get("content-type") || "";
+          if (res.ok && ct.includes("application/json")) {
+            const json = (await res.json()) as {
+              data: {
+                replyText: string;
+                citations?: Citation[];
+                victimUrgent?: boolean;
+                label?: string;
+              };
+            };
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
                   ? {
                       ...m,
-                      citations: payload.citations,
-                      victimUrgent: payload.victimUrgent,
-                      label: payload.label,
+                      content: json.data.replyText,
+                      citations: json.data.citations,
+                      victimUrgent: json.data.victimUrgent,
+                      label: json.data.label,
                     }
                   : m
               )
             );
-          } else if (payload.type === "token" && payload.text) {
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, content: m.content + payload.text } : m
-              )
-            );
+            receivedAnyContent = Boolean(json.data.replyText);
+          } else if (res.ok && res.body) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = "";
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+
+              const events = buffer.split("\n\n");
+              buffer = events.pop() || "";
+
+              for (const ev of events) {
+                const line = ev.trim();
+                if (!line.startsWith("data: ")) continue;
+                const payload = JSON.parse(line.slice(6)) as {
+                  type: string;
+                  text?: string;
+                  citations?: Citation[];
+                  victimUrgent?: boolean;
+                  label?: string;
+                };
+
+                if (payload.type === "meta") {
+                  setMessages((prev) =>
+                    prev.map((m) =>
+                      m.id === assistantId
+                        ? {
+                            ...m,
+                            citations: payload.citations,
+                            victimUrgent: payload.victimUrgent,
+                            label: payload.label,
+                          }
+                        : m
+                    )
+                  );
+                } else if (payload.type === "token" && payload.text) {
+                  receivedAnyContent = true;
+                  setMessages((prev) =>
+                    prev.map((m) =>
+                      m.id === assistantId ? { ...m, content: m.content + payload.text } : m
+                    )
+                  );
+                }
+              }
+            }
           }
+        } catch {
+          // Fall through to robust non-streaming JSON + retry fallback below
         }
+      }
+
+      if (!receivedAnyContent) {
+        const json = await apiFetch<{
+          data: {
+            replyText: string;
+            citations?: Citation[];
+            victimUrgent?: boolean;
+            label?: string;
+          };
+        }>("/api/coach/chat?stream=0", {
+          method: "POST",
+          body: JSON.stringify({ message: trimmed, locale, stream: false }),
+        });
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? {
+                  ...m,
+                  content: json.data.replyText,
+                  citations: json.data.citations,
+                  victimUrgent: json.data.victimUrgent,
+                  label: json.data.label,
+                }
+              : m
+          )
+        );
       }
     } catch {
       setError("Could not reach the Scam Coach. For urgent fraud, call 1930 or visit cybercrime.gov.in.");
