@@ -68,6 +68,16 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [highContrast, setHighContrast] = useState(false);
   const [locale, setLocaleState] = useState<SupportedLocale>("en");
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [coldStart, setColdStart] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ active: boolean }>).detail;
+      setColdStart(Boolean(detail?.active));
+    };
+    window.addEventListener("cs-cold-start", handler);
+    return () => window.removeEventListener("cs-cold-start", handler);
+  }, []);
 
   const toast = useCallback((title: string, type: "success" | "error" | "info" = "info") => {
     const id = Math.random().toString(36).slice(2);
@@ -145,6 +155,15 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         }}
       >
         <ToastContext.Provider value={{ toast }}>
+          {coldStart && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="fixed top-20 left-1/2 -translate-x-1/2 z-50 rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-950 shadow-lg dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+            >
+              Waking up the server, this can take up to a minute...
+            </div>
+          )}
           {children}
           <div
             aria-live="polite"

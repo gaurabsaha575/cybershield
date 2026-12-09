@@ -9,10 +9,19 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
   APP_NAME: z.string().default("CyberShield India"),
+  API_PUBLIC_URL: z.string().optional().default(""),
   DATABASE_URL: z
     .string()
     .default("postgresql://cybershield:cybershield_dev_password@localhost:5432/cybershield?schema=public"),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
+  ALLOW_VERCEL_PREVIEWS: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  DEV_AUTO_VERIFY: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
   LOG_LEVEL: z.string().default("info"),
   JWT_ACCESS_SECRET: z.string().min(16).default("dev-access-secret-change-in-production-32"),
   JWT_REFRESH_SECRET: z.string().min(16).default("dev-refresh-secret-change-in-production-32"),
@@ -48,6 +57,7 @@ const envSchema = z.object({
     .transform((v) => v === "true"),
   RADAR_MIN_CONFIDENCE: z.coerce.number().int().min(0).max(100).default(70),
 
+  RESEND_API_KEY: z.string().optional().default(""),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional().default(587),
   SMTP_USER: z.string().optional(),
@@ -80,5 +90,5 @@ export const env = envSchema.parse(process.env);
 validateProductionSecrets(env);
 
 export const allowedOrigins = env.CORS_ORIGIN.split(",")
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);

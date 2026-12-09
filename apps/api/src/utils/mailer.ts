@@ -21,10 +21,32 @@ export async function sendMail(options: {
   text: string;
   html: string;
 }): Promise<void> {
+  if (env.RESEND_API_KEY && !env.RESEND_API_KEY.includes("replace-with")) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      },
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({
+        from: env.EMAIL_FROM,
+        to: [options.to],
+        subject: options.subject,
+        text: options.text,
+        html: options.html,
+      }),
+    });
+    if (!res.ok) {
+      logger.warn({ status: res.status }, "Resend email delivery failed");
+    }
+    return;
+  }
+
   if (!transporter) {
     logger.info(
       { to: options.to, subject: options.subject, preview: options.text },
-      "SMTP not configured; email logged in development mode"
+      "Email transport not configured; verification/reset link logged"
     );
     return;
   }

@@ -23,7 +23,15 @@ services:
         sync: false
       - key: CORS_ORIGIN
         sync: false
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "false"
+      - key: API_PUBLIC_URL
+        sync: false
       - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: DEV_AUTO_VERIFY
+        value: "false"
+      - key: RESEND_API_KEY
         sync: false
       - key: JWT_ACCESS_SECRET
         sync: false

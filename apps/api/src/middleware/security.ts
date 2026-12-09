@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { allowedOrigins, env } from "../config/env.js";
+import { logger } from "../config/logger.js";
 import { AppError } from "./errorHandler.js";
 
 export const helmetMiddleware = helmet({
@@ -17,12 +18,23 @@ export const helmetMiddleware = helmet({
   crossOriginEmbedderPolicy: false,
 });
 
+export function isOriginAllowed(origin: string | undefined): boolean {
+  if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, "");
+  if (allowedOrigins.includes(normalized)) return true;
+  if (env.ALLOW_VERCEL_PREVIEWS && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)) {
+    return true;
+  }
+  return false;
+}
+
 export const corsMiddleware = cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (isOriginAllowed(origin)) {
       callback(null, true);
       return;
     }
+    logger.warn({ rejectedOrigin: origin }, "CORS rejected origin");
     callback(new AppError(403, "Origin not allowed by CORS", "CORS_FORBIDDEN"));
   },
   credentials: true,

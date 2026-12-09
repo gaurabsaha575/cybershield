@@ -12,8 +12,8 @@ export const swaggerSpec = swaggerJsdoc({
     },
     servers: [
       {
-        url: `http://localhost:${env.PORT}`,
-        description: "Local API server",
+        url: env.API_PUBLIC_URL || `http://localhost:${env.PORT}`,
+        description: env.API_PUBLIC_URL ? "Production API server" : "Local API server",
       },
     ],
     components: {

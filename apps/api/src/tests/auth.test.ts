@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NextFunction, Request, Response } from "express";
 import { requireRole } from "../middleware/auth.js";
+import { isOriginAllowed } from "../middleware/security.js";
 import { signAccessToken, verifyAccessToken } from "../utils/crypto.js";
 
 describe("Auth & RBAC unit tests", () => {
@@ -52,5 +53,10 @@ describe("Auth & RBAC unit tests", () => {
 
     middleware(req, res, next);
     expect((next as unknown as ReturnType<typeof vi.fn>).mock.calls[0]).toEqual([]);
+  });
+
+  it("normalizes trailing slashes in CORS origin checks", () => {
+    expect(isOriginAllowed("http://localhost:3000/")).toBe(true);
+    expect(isOriginAllowed("https://evil-domain.example")).toBe(false);
   });
 });

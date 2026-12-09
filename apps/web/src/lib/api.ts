@@ -9,6 +9,12 @@ function getCookie(name: string): string | null {
   return match ? decodeURIComponent(match[2] ?? "") : null;
 }
 
+function emitColdStart(active: boolean) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("cs-cold-start", { detail: { active } }));
+  }
+}
+
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code: string;
@@ -23,7 +29,8 @@ export class ApiError extends Error {
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {},
-  retryOnUnauthorized = true
+  retryOnUnauthorized = true,
+  retryColdStart = true
 ): Promise<T> {
   const headers = new Headers(options.headers);
   if (!headers.has("Content-Type") && options.body && !(options.body instanceof FormData)) {
@@ -38,11 +45,38 @@ export async function apiFetch<T>(
     }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-    credentials: "include",
-  });
+  const slowTimer =
+    typeof window !== "undefined"
+      ? setTimeout(() => emitColdStart(true), 4000)
+      : null;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      credentials: "include",
+    });
+  } catch (err) {
+    if (slowTimer) clearTimeout(slowTimer);
+    if (retryColdStart) {
+      emitColdStart(true);
+      await new Promise((r) => setTimeout(r, 2500));
+      return apiFetch<T>(path, options, retryOnUnauthorized, false);
+    }
+    emitColdStart(false);
+    throw err;
+  }
+
+  if (slowTimer) clearTimeout(slowTimer);
+
+  if ([502, 503, 504].includes(res.status) && retryColdStart) {
+    emitColdStart(true);
+    await new Promise((r) => setTimeout(r, 2500));
+    return apiFetch<T>(path, options, retryOnUnauthorized, false);
+  }
+
+  emitColdStart(false);
 
   if (res.status === 401 && retryOnUnauthorized && !path.startsWith("/api/auth/")) {
     const refreshRes = await fetch(`${API_BASE}/api/auth/refresh`, {
@@ -51,7 +85,7 @@ export async function apiFetch<T>(
       headers: getCookie("cs_csrf") ? { "X-CSRF-Token": getCookie("cs_csrf")! } : {},
     });
     if (refreshRes.ok) {
-      return apiFetch<T>(path, options, false);
+      return apiFetch<T>(path, options, false, retryColdStart);
     }
   }
 

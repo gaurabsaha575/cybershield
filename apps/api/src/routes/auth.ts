@@ -60,6 +60,7 @@ authRouter.post("/register", authLimiter, validateBody(registerSchema), async (r
         passwordHash,
         language,
         role: "USER",
+        emailVerifiedAt: env.DEV_AUTO_VERIFY ? new Date() : null,
       },
       select: {
         id: true,
