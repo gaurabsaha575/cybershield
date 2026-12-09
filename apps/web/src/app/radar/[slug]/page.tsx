@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ExternalLink, PhoneCall, ShieldAlert } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { useA11y } from "@/components/providers";
+import { useMessages } from "@/lib/translations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,6 +36,8 @@ interface AlertDetail {
 }
 
 export default function RadarAlertDetailPage() {
+  const { locale } = useA11y();
+  const t = useMessages(locale);
   const params = useParams<{ slug: string }>();
   const [alert, setAlert] = useState<AlertDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -70,7 +74,7 @@ export default function RadarAlertDetailPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 space-y-6">
       <Link href="/radar" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Back to Fraud Radar
+        <ArrowLeft className="h-4 w-4" /> {t.radar.backToRadar}
       </Link>
 
       <div className="space-y-3">
@@ -102,7 +106,7 @@ export default function RadarAlertDetailPage() {
       <div className="grid gap-5 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">How the Scam Works</CardTitle>
+            <CardTitle className="text-lg">{t.radar.howWorks}</CardTitle>
           </CardHeader>
           <CardContent>
             <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
@@ -115,7 +119,7 @@ export default function RadarAlertDetailPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Red Flags to Watch For</CardTitle>
+            <CardTitle className="text-lg">{t.radar.redFlags}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="list-disc list-inside space-y-2 text-sm text-muted-foreground">
@@ -130,7 +134,7 @@ export default function RadarAlertDetailPage() {
       <Card className="border-accent/40">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <ShieldAlert className="h-5 w-5 text-accent" /> What to Do If You Are Affected
+            <ShieldAlert className="h-5 w-5 text-accent" /> {t.radar.whatToDo}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

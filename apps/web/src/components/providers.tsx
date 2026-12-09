@@ -130,10 +130,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     root.classList.toggle("dark", theme === "dark");
     root.classList.toggle("large-text", largeText);
     root.classList.toggle("high-contrast", highContrast);
+    root.lang = locale;
     localStorage.setItem("cs_theme", theme);
     localStorage.setItem("cs_large_text", String(largeText));
     localStorage.setItem("cs_high_contrast", String(highContrast));
-  }, [theme, largeText, highContrast]);
+  }, [theme, largeText, highContrast, locale]);
 
   const setLocale = useCallback((loc: SupportedLocale) => {
     setLocaleState(loc);

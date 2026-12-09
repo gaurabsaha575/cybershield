@@ -17,6 +17,7 @@ import {
 import { apiFetch } from "@/lib/api";
 import { pickLocaleText, type LocalizedJson } from "@/lib/i18n";
 import { useA11y, useToast } from "@/components/providers";
+import { speakNaturalIndianFemale } from "@/lib/speech";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -88,11 +89,8 @@ export default function TrainerPage() {
   }, []);
 
   function speakText(text: string) {
-    if (!voiceOut || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text.replace(/<END_SCENE>/g, ""));
-    utter.lang = SPEECH_LANG[locale] || "en-IN";
-    window.speechSynthesis.speak(utter);
+    if (!voiceOut) return;
+    void speakNaturalIndianFemale(text, locale);
   }
 
   function startSession(char: CharacterItem) {

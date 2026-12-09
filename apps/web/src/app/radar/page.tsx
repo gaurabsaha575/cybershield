@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Clock, ExternalLink, Radio, Rss, ShieldAlert } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { useA11y } from "@/components/providers";
+import { useMessages } from "@/lib/translations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +30,8 @@ const VERIFICATION_LABEL: Record<string, string> = {
 };
 
 export default function RadarFeedPage() {
+  const { locale } = useA11y();
+  const t = useMessages(locale);
   const [alerts, setAlerts] = useState<RadarAlertItem[]>([]);
   const [lastScanAt, setLastScanAt] = useState<string | null>(null);
   const [category, setCategory] = useState("ALL");
@@ -51,26 +55,26 @@ export default function RadarFeedPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Radio className="h-7 w-7 text-accent" /> Fraud Radar
+            <Radio className="h-7 w-7 text-accent" /> {t.radar.title}
           </h1>
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Monitors selected official and reputable Indian sources. Alerts are compiled from the cited sources and may be incomplete. Always verify with official channels.
+            {t.radar.subtitle}
           </p>
           <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5" />
             {lastScanAt
-              ? `Last scanned: ${new Date(lastScanAt).toLocaleString()}`
-              : "Monitored sources are scanned periodically"}
+              ? `${t.radar.lastScanned} ${new Date(lastScanAt).toLocaleString()}`
+              : t.radar.periodically}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a href="/radar/feed.xml" target="_blank" rel="noreferrer">
             <Button variant="outline" size="sm">
-              <Rss className="mr-1.5 h-3.5 w-3.5" /> RSS Feed
+              <Rss className="mr-1.5 h-3.5 w-3.5" /> {t.radar.rssFeed}
             </Button>
           </a>
           <Link href="/checkers">
-            <Button variant="accent" size="sm">Check a Link / SMS</Button>
+            <Button variant="accent" size="sm">{t.radar.checkLinkBtn}</Button>
           </Link>
         </div>
       </div>
@@ -108,22 +112,22 @@ export default function RadarFeedPage() {
             <ShieldAlert className="h-9 w-9 text-accent mx-auto" />
             <div className="space-y-1">
               <p className="font-semibold text-base">
-                No verified alerts yet. Monitored sources are scanned every few hours.
+                {t.radar.emptyTitle}
               </p>
               <p className="text-xs text-muted-foreground">
                 {lastScanAt
-                  ? `Last scan completed: ${new Date(lastScanAt).toLocaleString()}`
-                  : "Awaiting first scheduled source scan."}
+                  ? `${t.radar.lastScanned} ${new Date(lastScanAt).toLocaleString()}`
+                  : t.radar.emptySub}
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-3 pt-1">
               <Link href="/learn">
                 <Button variant="accent" size="sm">
-                  <BookOpen className="mr-1.5 h-4 w-4" /> Explore Learning Hub
+                  <BookOpen className="mr-1.5 h-4 w-4" /> {t.radar.exploreLearn}
                 </Button>
               </Link>
               <Link href="/checkers">
-                <Button variant="outline" size="sm">Check a Suspicious Link or SMS</Button>
+                <Button variant="outline" size="sm">{t.radar.checkLinkBtn}</Button>
               </Link>
             </div>
           </CardContent>
@@ -139,7 +143,7 @@ export default function RadarFeedPage() {
                       <Badge variant="secondary">{a.category.replace(/_/g, " ")}</Badge>
                       {a.isSample ? (
                         <Badge variant="outline" className="border-amber-500/60 text-amber-600 dark:text-amber-400">
-                          Sample alert (illustrative)
+                          {t.radar.sampleBadge}
                         </Badge>
                       ) : (
                         <Badge variant="outline">
@@ -167,11 +171,11 @@ export default function RadarFeedPage() {
                 <CardContent className="text-xs text-muted-foreground flex items-center justify-between">
                   <span>
                     {a.isSample
-                      ? "Educational pattern (no live incident)"
-                      : `${a.sources.length} cited source(s)`}
+                      ? t.radar.samplePatternNote
+                      : `${a.sources.length} ${t.radar.citedSources}`}
                   </span>
                   <span className="inline-flex items-center gap-1 text-accent font-medium">
-                    Read details <ExternalLink className="h-3 w-3" />
+                    {t.radar.readDetails} <ExternalLink className="h-3 w-3" />
                   </span>
                 </CardContent>
               </Card>

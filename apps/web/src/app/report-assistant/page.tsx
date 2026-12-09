@@ -22,6 +22,7 @@ import {
 import { API_BASE, apiFetch } from "@/lib/api";
 import { detokenizeText, tokenizeSensitiveData, type TokenMap } from "@/lib/tokenizer";
 import { useA11y, useToast } from "@/components/providers";
+import { speakNaturalIndianFemale } from "@/lib/speech";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -144,11 +145,8 @@ function ReportAssistantInner() {
   }, [pack, checkedEvidence]);
 
   function speakText(text: string) {
-    if (!voiceOut || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = SPEECH_LANG[locale] || "en-IN";
-    window.speechSynthesis.speak(u);
+    if (!voiceOut) return;
+    void speakNaturalIndianFemale(text, locale);
   }
 
   function startMic() {

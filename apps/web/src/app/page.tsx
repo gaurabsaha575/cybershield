@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { pickLocaleText, type LocalizedJson } from "@/lib/i18n";
+import { useMessages } from "@/lib/translations";
 import { useA11y, useToast } from "@/components/providers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,6 +45,7 @@ interface RadarAlertPreview {
 
 export default function HomePage() {
   const { locale } = useA11y();
+  const t = useMessages(locale);
   const { toast } = useToast();
   const [scamAlert, setScamAlert] = useState<ScamAlertData | null>(null);
   const [radarAlerts, setRadarAlerts] = useState<RadarAlertPreview[]>([]);
@@ -61,20 +63,20 @@ export default function HomePage() {
   const familyShareText = `Family Cyber Safety Rule (${APP_CONFIG.name}): 1) Police/CBI NEVER arrest on video calls. 2) Never share OTP/PIN to receive money. 3) Never install .apk files from WhatsApp. If scammed, call 1930 immediately!`;
   const threats = [
     {
-      title: "Phishing Links & Fake Messages",
-      desc: "Look-alike bank URLs, fake KYC expiry SMS, and deceptive UPI payment requests.",
+      title: t.home.phishingTitle,
+      desc: t.home.phishingDesc,
       icon: ShieldAlert,
       href: "/learn?threat=PHISHING",
     },
     {
-      title: "Digital Arrest Scams",
-      desc: "Fake Police/CBI/ED/Customs video calls threatening arrest and demanding verification money.",
+      title: t.home.digitalArrestTitle,
+      desc: t.home.digitalArrestDesc,
       icon: AlertTriangle,
       href: "/learn?threat=DIGITAL_ARREST",
     },
     {
-      title: "Malicious APK Apps",
-      desc: "Unknown APK files shared on WhatsApp/SMS that read OTPs and abuse Accessibility permissions.",
+      title: t.home.apkTitle,
+      desc: t.home.apkDesc,
       icon: Smartphone,
       href: "/learn?threat=MALICIOUS_APP",
     },
@@ -93,47 +95,45 @@ export default function HomePage() {
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>{APP_CONFIG.sdgGoal}</span>
+              <span>{t.heroBadge}</span>
             </div>
 
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Recognise Online Fraud <span className="text-accent">Before It Strikes.</span>
+              {t.heroTitle}
             </h1>
 
             <p className="text-lg text-muted-foreground sm:text-xl leading-relaxed">
-              {APP_CONFIG.name} helps students, senior citizens, and first-time digital users across
-              India spot Phishing, Digital Arrest scams, and Malicious APK apps with plain-language
-              lessons and explainable risk checks.
+              {t.heroSubtitle}
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link href="/checkers">
                 <Button size="lg" variant="accent">
                   <SearchCheck className="h-5 w-5" />
-                  Run a Threat Check
+                  {t.ctaCheck}
                 </Button>
               </Link>
               <Link href="/learn">
                 <Button size="lg" variant="outline">
                   <BookOpen className="h-5 w-5" />
-                  Start Learning
+                  {t.ctaLearn}
                 </Button>
               </Link>
               <Link href="/report-assistant">
                 <Button size="lg" variant="secondary">
-                  Report with AI help
+                  {t.nav.assistant}
                 </Button>
               </Link>
               <Link href="/report-help">
                 <Button size="lg" variant="destructive">
                   <PhoneCall className="h-5 w-5" />
-                  Victim? Call 1930 / Guide
+                  {t.ctaReport}
                 </Button>
               </Link>
             </div>
 
             <p className="text-xs text-muted-foreground pt-2 max-w-2xl">
-              {AWARENESS_DISCLAIMER}
+              {t.footer.disclaimerText || AWARENESS_DISCLAIMER}
             </p>
           </motion.div>
         </div>
@@ -145,13 +145,13 @@ export default function HomePage() {
           <div className="rounded-xl border border-amber-300 bg-amber-50/80 dark:border-amber-900 dark:bg-amber-950/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                Scam of the Week • {scamAlert.sourceName}
+                {t.home.scamOfWeek} • {scamAlert.sourceName}
               </p>
               <p className="font-semibold text-sm sm:text-base">{pickLocaleText(scamAlert.title, locale)}</p>
               <p className="text-xs sm:text-sm text-muted-foreground">{pickLocaleText(scamAlert.summary, locale)}</p>
             </div>
             <Link href="/checkers" className="shrink-0">
-              <Button variant="outline" size="sm">Check a Link / Message</Button>
+              <Button variant="outline" size="sm">{t.ctaCheck}</Button>
             </Link>
           </div>
         </section>
@@ -161,13 +161,13 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold">Latest Fraud Alerts</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold">{t.home.latestAlertsTitle}</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Sourced from selected official Indian advisories and reputable media.
+              {t.home.latestAlertsSub}
             </p>
           </div>
           <Link href="/radar" className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:underline">
-            View Fraud Radar <ArrowRight className="h-4 w-4" />
+            {t.home.viewRadar} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -175,10 +175,10 @@ export default function HomePage() {
           <Card>
             <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <p className="text-sm text-muted-foreground">
-                No published radar alerts yet. Our Fraud Radar monitors selected official and reputable Indian sources.
+                {t.home.noAlerts}
               </p>
               <Link href="/radar" className="shrink-0">
-                <Button variant="outline" size="sm">Open Fraud Radar</Button>
+                <Button variant="outline" size="sm">{t.home.openRadar}</Button>
               </Link>
             </CardContent>
           </Card>
@@ -216,13 +216,13 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold">Three Threats Every Indian User Must Know</h2>
+            <h2 className="text-3xl font-bold">{t.home.threatsTitle}</h2>
             <p className="text-muted-foreground mt-2">
-              Online fraud in India relies on social engineering and urgency more than technical hacking.
+              {t.home.threatsSub}
             </p>
           </div>
           <Link href="/threats" className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:underline">
-            Explore Threat Library <ArrowRight className="h-4 w-4" />
+            {t.footer.threats} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -252,20 +252,20 @@ export default function HomePage() {
       {/* How it works */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-border bg-card p-8 sm:p-12">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-8">How {APP_CONFIG.name} Protects You</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-8">{t.home.howItWorksTitle}</h2>
           <div className="grid gap-6 sm:grid-cols-3">
             {[
               {
-                step: "1. Learn",
-                text: "Short, jargon-free lessons with real Indian examples and red-flag checklists.",
+                step: `1. ${t.home.step1Title}`,
+                text: t.home.step1Desc,
               },
               {
-                step: "2. Check",
-                text: "Paste a suspicious link, SMS, call behaviour, or app permission list for an indicative explanation.",
+                step: `2. ${t.home.step2Title}`,
+                text: t.home.step2Desc,
               },
               {
-                step: "3. Practice & Act",
-                text: "Test yourself in realistic scenarios, earn a certificate, or follow the 1930 Golden Hour reporting guide.",
+                step: `3. ${t.home.step3Title}`,
+                text: t.home.step3Desc,
               },
             ].map((s) => (
               <div key={s.step} className="space-y-2">

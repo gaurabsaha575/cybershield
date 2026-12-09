@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2, ExternalLink, ShieldAlert, Volume2, VolumeX, X
 import { apiFetch } from "@/lib/api";
 import { pickLocaleText, type LocalizedJson } from "@/lib/i18n";
 import { useA11y, useAuth, useToast } from "@/components/providers";
+import { speakNaturalIndianFemale, stopSpeaking } from "@/lib/speech";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,16 +43,15 @@ export default function LessonDetailPage() {
   function toggleReadAloud() {
     if (!lesson || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     if (speaking) {
-      window.speechSynthesis.cancel();
+      stopSpeaking();
       setSpeaking(false);
       return;
     }
     const text = `${pickLocaleText(lesson.title, locale)}. ${pickLocaleText(lesson.summary, locale)}. ${pickLocaleText(lesson.content.overview, locale)}`;
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = locale === "hi" ? "hi-IN" : locale === "kn" ? "kn-IN" : "en-IN";
-    utter.onend = () => setSpeaking(false);
-    setSpeaking(true);
-    window.speechSynthesis.speak(utter);
+    void speakNaturalIndianFemale(text, locale, {
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+    });
   }
 
   useEffect(() => {

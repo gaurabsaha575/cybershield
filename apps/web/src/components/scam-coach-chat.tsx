@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpen, Bot, PhoneCall, Send, Trash2 } from "lucide-react";
 import { API_BASE, apiFetch } from "@/lib/api";
 import { useA11y } from "@/components/providers";
+import { useMessages } from "@/lib/translations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,7 @@ const SUGGESTED_QUESTIONS = [
 
 export function ScamCoachChat({ compact = false }: { compact?: boolean }) {
   const { locale } = useA11y();
+  const t = useMessages(locale);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -187,9 +189,9 @@ export function ScamCoachChat({ compact = false }: { compact?: boolean }) {
         <div className="flex items-center gap-2">
           <Bot className="h-5 w-5 text-accent" />
           <div>
-            <p className="text-sm font-semibold">Grounded Scam Coach</p>
+            <p className="text-sm font-semibold">{t.coach.title}</p>
             <p className="text-[11px] text-muted-foreground">
-              Session-only chat • Answers from CyberShield guides only
+              {t.coach.subtitle}
             </p>
           </div>
         </div>

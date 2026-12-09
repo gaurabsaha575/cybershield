@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useA11y, useAuth } from "./providers";
+import { useMessages } from "@/lib/translations";
 import { Button } from "./ui/button";
 
 const LOCALE_LABELS: Record<SupportedLocale, string> = {
@@ -41,18 +42,19 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
+  const t = useMessages(locale);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       {/* Slim Helpline Bar */}
       <div className="bg-primary text-primary-foreground text-xs py-1.5 px-4 text-center flex flex-wrap items-center justify-center gap-3">
-        <span>Awareness &amp; Education Tool Only — Indicative checks, never guarantees.</span>
+        <span>{t.nav.helplineNotice}</span>
         <a
           href="tel:1930"
           className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:opacity-90"
         >
           <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
-          Cyber Fraud Helpline: 1930
+          {t.nav.helplineNumber}
         </a>
       </div>
 
@@ -74,17 +76,17 @@ export function Navbar() {
         {/* Clean Center Navigation */}
         <div className="hidden lg:flex items-center gap-6 text-sm font-medium">
           <Link href="/radar" className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground">
-            <span>Fraud Radar</span>
+            <span>{t.nav.radar}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-              Live
+              {t.nav.live}
             </span>
           </Link>
           <Link href="/learn" className="text-muted-foreground transition-colors hover:text-foreground">
-            Learn
+            {t.nav.learn}
           </Link>
           <Link href="/checkers" className="text-muted-foreground transition-colors hover:text-foreground">
-            Checkers
+            {t.nav.checkers}
           </Link>
 
           {/* Practice Dropdown */}
@@ -99,7 +101,7 @@ export function Navbar() {
               className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground py-1"
               aria-expanded={practiceOpen}
             >
-              <span>Practice</span>
+              <span>{t.nav.practice}</span>
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
             {practiceOpen && (
@@ -110,28 +112,28 @@ export function Navbar() {
                     onClick={() => setPracticeOpen(false)}
                     className="block rounded-lg px-3 py-2 text-sm hover:bg-secondary"
                   >
-                    Quizzes &amp; Simulations
+                    {t.nav.quizzes} &amp; {t.nav.scenarios}
                   </Link>
                   <Link
                     href="/trainer"
                     onClick={() => setPracticeOpen(false)}
                     className="block rounded-lg px-3 py-2 text-sm hover:bg-secondary"
                   >
-                    AI Roleplay Trainer
+                    {t.nav.trainer}
                   </Link>
                   <Link
                     href="/coach"
                     onClick={() => setPracticeOpen(false)}
                     className="block rounded-lg px-3 py-2 text-sm hover:bg-secondary"
                   >
-                    Scam Coach
+                    {t.nav.coach}
                   </Link>
                   <Link
                     href="/threats"
                     onClick={() => setPracticeOpen(false)}
                     className="block rounded-lg px-3 py-2 text-sm hover:bg-secondary"
                   >
-                    Threat Library
+                    {t.footer.threats}
                   </Link>
                 </div>
               </div>
@@ -139,18 +141,18 @@ export function Navbar() {
           </div>
 
           <Link href="/report-assistant" className="text-muted-foreground transition-colors hover:text-foreground">
-            Report Help
+            {t.nav.report}
           </Link>
 
           {user && (
             <Link href="/dashboard" className="text-muted-foreground transition-colors hover:text-foreground">
-              Dashboard
+              {t.nav.dashboard}
             </Link>
           )}
 
           {user && (user.role === "ADMIN" || user.role === "SUPER_ADMIN") && (
             <Link href="/admin" className="font-semibold text-accent hover:underline">
-              Admin
+              {t.nav.admin}
             </Link>
           )}
         </div>
@@ -160,7 +162,7 @@ export function Navbar() {
           <Link href="/panic">
             <Button variant="destructive" size="sm" className="font-semibold rounded-full px-3.5">
               <AlertOctagon className="h-4 w-4" />
-              Panic / 1930
+              {t.nav.panic} / 1930
             </Button>
           </Link>
 
@@ -195,22 +197,22 @@ export function Navbar() {
                   </div>
                 </div>
                 <div className="space-y-1.5 pt-2 border-t border-border">
-                  <p className="text-xs font-semibold text-muted-foreground">Display &amp; Accessibility</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{t.nav.a11yMenu}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs">Theme</span>
+                    <span className="text-xs">{theme === "dark" ? t.nav.lightMode : t.nav.darkMode}</span>
                     <Button size="sm" variant="outline" onClick={toggleTheme}>
                       {theme === "dark" ? <Sun className="h-3.5 w-3.5 mr-1" /> : <Moon className="h-3.5 w-3.5 mr-1" />}
-                      {theme === "dark" ? "Light" : "Dark"}
+                      {theme === "dark" ? t.nav.lightMode : t.nav.darkMode}
                     </Button>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs">Large Text</span>
+                    <span className="text-xs">{t.nav.largeText}</span>
                     <Button size="sm" variant={largeText ? "accent" : "outline"} onClick={toggleLargeText}>
                       <Type className="h-3.5 w-3.5 mr-1" /> {largeText ? "On" : "Off"}
                     </Button>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs">High Contrast</span>
+                    <span className="text-xs">{t.nav.highContrast}</span>
                     <Button size="sm" variant={highContrast ? "accent" : "outline"} onClick={toggleHighContrast}>
                       <Contrast className="h-3.5 w-3.5 mr-1" /> {highContrast ? "On" : "Off"}
                     </Button>
@@ -229,16 +231,16 @@ export function Navbar() {
                 </Button>
               </Link>
               <Button variant="ghost" size="sm" onClick={() => void logout()}>
-                Sign out
+                {t.nav.signOut}
               </Button>
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
               <Link href="/auth/login">
-                <Button variant="ghost" size="sm">Sign in</Button>
+                <Button variant="ghost" size="sm">{t.nav.signIn}</Button>
               </Link>
               <Link href="/auth/register">
-                <Button variant="accent" size="sm">Get Started</Button>
+                <Button variant="accent" size="sm">{t.nav.getStarted}</Button>
               </Link>
             </div>
           )}
