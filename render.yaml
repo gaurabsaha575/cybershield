@@ -24,7 +24,7 @@ services:
       - key: CORS_ORIGIN
         sync: false
       - key: ALLOW_VERCEL_PREVIEWS
-        value: "false"
+        value: "true"
       - key: API_PUBLIC_URL
         sync: false
       - key: NEXT_PUBLIC_APP_URL
