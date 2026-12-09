@@ -56,6 +56,10 @@ const envSchema = z.object({
     .optional()
     .transform((v) => v === "true"),
   RADAR_MIN_CONFIDENCE: z.coerce.number().int().min(0).max(100).default(70),
+  RADAR_SHOW_SAMPLES: z
+    .string()
+    .optional()
+    .transform((v) => v !== "false"),
 
   RESEND_API_KEY: z.string().optional().default(""),
   SMTP_HOST: z.string().optional(),

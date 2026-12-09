@@ -38,6 +38,7 @@ interface RadarAlertPreview {
   severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
   verificationLevel: string;
   summary: string;
+  isSample?: boolean;
   sources: Array<{ sourceName: string }>;
 }
 
@@ -198,7 +199,9 @@ export default function HomePage() {
                   <CardDescription className="pt-1 line-clamp-3">{alert.summary}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{alert.sources.length} source(s)</span>
+                  <span>
+                    {alert.isSample ? "Sample alert (illustrative)" : `${alert.sources.length} source(s)`}
+                  </span>
                   <Link href={`/radar/${alert.slug}`} className="font-semibold text-accent hover:underline">
                     Read alert &rarr;
                   </Link>

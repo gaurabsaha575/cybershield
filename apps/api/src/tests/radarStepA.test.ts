@@ -1,10 +1,19 @@
-import { describe, expect, it } from "vitest";
+import request from "supertest";
+import { describe, expect, it, vi } from "vitest";
+import { createApp } from "../app.js";
+import { prisma } from "../config/prisma.js";
 import {
   canonicalizeUrl,
   computeContentHash,
   titleSimilarity,
 } from "../radar/dedupe.js";
 import { parseFeedXml, parseRobotsDisallow } from "../radar/fetcher.js";
+import {
+  classifyFraudItem,
+  computeVerificationLevel,
+  getRadarShowSamples,
+  setRadarShowSamples,
+} from "../radar/pipeline.js";
 import { assertSafePublicUrl, isPrivateOrReservedIp } from "../radar/ssrfGuard.js";
 
 describe("Fraud Radar Step A: SSRF Guard, Dedupe & Feed Parsing", () => {
@@ -76,5 +85,71 @@ describe("Fraud Radar Step A: SSRF Guard, Dedupe & Feed Parsing", () => {
   it("parses robots.txt Disallow rules for User-agent *", () => {
     const rules = parseRobotsDisallow("User-agent: *\nDisallow: /private/\nDisallow: /api/");
     expect(rules).toEqual(["/private/", "/api/"]);
+  });
+
+  it("classifies India consumer cyber-fraud items deterministically in feed-only mode", () => {
+    const apk = classifyFraudItem("New fake bank APK circulates on WhatsApp", "Steals OTPs");
+    expect(apk.relevant).toBe(true);
+    expect(apk.category).toBe("MALICIOUS_APP");
+
+    const sports = classifyFraudItem("Local cricket match schedule", "Stadium gates open at 4 PM");
+    expect(sports.relevant).toBe(false);
+  });
+
+  it("enforces deterministic verification rules (official or 2+ independent sources)", () => {
+    const official = computeVerificationLevel([
+      { sourceDomain: "cert-in.org.in", trustTier: "OFFICIAL" },
+    ]);
+    expect(official.level).toBe("OFFICIAL_ADVISORY");
+    expect(official.eligibleForAutoPublish).toBe(true);
+
+    const singleMedia = computeVerificationLevel([
+      { sourceDomain: "thehindu.com", trustTier: "REPUTABLE_MEDIA" },
+    ]);
+    expect(singleMedia.level).toBe("SINGLE_SOURCE_REVIEW");
+    expect(singleMedia.eligibleForAutoPublish).toBe(false);
+
+    const multiMedia = computeVerificationLevel([
+      { sourceDomain: "thehindu.com", trustTier: "REPUTABLE_MEDIA" },
+      { sourceDomain: "indianexpress.com", trustTier: "REPUTABLE_MEDIA" },
+    ]);
+    expect(multiMedia.level).toBe("MULTI_SOURCE_CONFIRMED");
+    expect(multiMedia.eligibleForAutoPublish).toBe(true);
+  });
+
+  it("toggles sample visibility and excludes sample alerts from JSON feed", async () => {
+    const prev = getRadarShowSamples();
+    setRadarShowSamples(false);
+    expect(getRadarShowSamples()).toBe(false);
+    setRadarShowSamples(true);
+    expect(getRadarShowSamples()).toBe(true);
+    setRadarShowSamples(prev);
+
+    const spy = vi.spyOn(prisma.radarAlert, "findMany").mockResolvedValueOnce([
+      {
+        id: "real-1",
+        slug: "rbi-advisory-kyc",
+        title: "RBI Advisory on KYC",
+        summary: "Official advisory.",
+        category: "PHISHING",
+        severity: "HIGH",
+        verificationLevel: "OFFICIAL_ADVISORY",
+        publishedAt: new Date("2026-12-09T10:00:00Z"),
+        createdAt: new Date("2026-12-09T10:00:00Z"),
+        sources: [{ sourceName: "RBI", sourceUrl: "https://www.rbi.org.in/", trustTier: "OFFICIAL" }],
+      } as never,
+    ]);
+
+    const app = createApp();
+    const res = await request(app).get("/api/radar/feed.json");
+    expect(res.status).toBe(200);
+    expect(spy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ isSample: false }),
+      })
+    );
+    expect(res.body?.items).toHaveLength(1);
+    expect(res.body.items[0].url).toContain("/radar/rbi-advisory-kyc");
+    spy.mockRestore();
   });
 });

@@ -561,6 +561,7 @@ model RadarAlert {
   translationsJson       Json?
   version                Int                    @default(1)
   isPinned               Boolean                @default(false)
+  isSample               Boolean                @default(false)
   correctionNote         String?
   publishedAt            DateTime?
   createdAt              DateTime               @default(now())

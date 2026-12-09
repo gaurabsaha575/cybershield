@@ -156,6 +156,7 @@ describe("Stage 0: AI Guardrails, Prompt Injection & Graceful Fallback", () => {
         RADAR_AUTO_PUBLISH: true,
         RADAR_LOCAL_CRON: false,
         RADAR_MIN_CONFIDENCE: 70,
+        RADAR_SHOW_SAMPLES: true,
         RESEND_API_KEY: "",
         SMTP_PORT: 587,
         EMAIL_FROM: "noreply@cybershield.example.in",

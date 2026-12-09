@@ -6,8 +6,15 @@ import { authenticate, requireRole } from "../middleware/auth.js";
 import { AppError } from "../middleware/errorHandler.js";
 import { validateBody } from "../middleware/validate.js";
 import { fetchRadarSource } from "../radar/fetcher.js";
+import {
+  getRadarShowSamples,
+  isRadarScanRunning,
+  runRadarPipeline,
+  setRadarShowSamples,
+} from "../radar/pipeline.js";
 import { searchProvider } from "../radar/searchProvider.js";
 import { assertSafePublicUrl } from "../radar/ssrfGuard.js";
+import { aiLimiter } from "../middleware/security.js";
 import { recordAuditLog } from "../utils/audit.js";
 
 export const adminRadarRouter = Router();
@@ -33,21 +40,194 @@ const queryCreateSchema = z.object({
 
 adminRadarRouter.get("/status", async (_req, res, next) => {
   try {
-    const [activeSourcesCount, totalItemsCount] = await Promise.all([
-      prisma.radarSource.count({ where: { isActive: true, deletedAt: null } }),
-      prisma.radarItem.count(),
-    ]);
+    const [activeSourcesCount, totalItemsCount, pendingReviewCount, publishedAlertsCount, lastRun] =
+      await Promise.all([
+        prisma.radarSource.count({ where: { isActive: true, deletedAt: null } }),
+        prisma.radarItem.count(),
+        prisma.radarAlert.count({ where: { status: "PENDING_REVIEW", deletedAt: null } }),
+        prisma.radarAlert.count({ where: { status: { in: ["PUBLISHED", "CORRECTED"] }, deletedAt: null } }),
+        prisma.radarRunLog.findFirst({ orderBy: { startedAt: "desc" } }),
+      ]);
     res.json({
       searchConfigured: searchProvider.isConfigured(),
       searchProvider: env.SEARCH_PROVIDER,
       autoPublishEnabled: env.RADAR_AUTO_PUBLISH,
+      showSamples: getRadarShowSamples(),
+      isScanRunning: isRadarScanRunning(),
       activeSourcesCount,
       totalItemsCount,
+      pendingReviewCount,
+      publishedAlertsCount,
+      lastRun,
     });
   } catch (err) {
     next(err);
   }
 });
+
+adminRadarRouter.patch("/settings", validateBody(z.object({ showSamples: z.boolean() })), async (req, res, next) => {
+  try {
+    const { showSamples } = req.body as { showSamples: boolean };
+    const previous = getRadarShowSamples();
+    setRadarShowSamples(showSamples);
+    await recordAuditLog({
+      actorId: req.user!.sub,
+      action: "RADAR_SETTINGS_UPDATE",
+      entityType: "RadarSettings",
+      entityId: "RADAR_SHOW_SAMPLES",
+      beforeJson: { showSamples: previous },
+      afterJson: { showSamples },
+      ipAddress: req.ip,
+    });
+    res.json({ showSamples });
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRadarRouter.post("/scan", aiLimiter, async (req, res, next) => {
+  if (isRadarScanRunning()) {
+    next(new AppError(409, "A Fraud Radar scan is already running. Please wait for it to finish.", "SCAN_IN_PROGRESS"));
+    return;
+  }
+
+  await recordAuditLog({
+    actorId: req.user!.sub,
+    action: "RADAR_MANUAL_SCAN",
+    entityType: "RadarRunLog",
+    entityId: "manual",
+    ipAddress: req.ip,
+  });
+
+  if (req.query.stream === "0") {
+    try {
+      const steps: unknown[] = [];
+      const summary = await runRadarPipeline({
+        onStep: (ev) => steps.push(ev),
+      });
+      res.json({ ok: true, summary, steps });
+    } catch (err) {
+      if (err instanceof Error && err.message === "RADAR_SCAN_IN_PROGRESS") {
+        next(new AppError(409, "A Fraud Radar scan is already running.", "SCAN_IN_PROGRESS"));
+        return;
+      }
+      next(err);
+    }
+    return;
+  }
+
+  res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("X-Accel-Buffering", "no");
+
+  try {
+    await runRadarPipeline({
+      onStep: (ev) => {
+        if (!res.writableEnded) {
+          res.write(`${JSON.stringify(ev)}\n`);
+        }
+      },
+    });
+  } catch (err) {
+    if (!res.writableEnded) {
+      res.write(
+        `${JSON.stringify({
+          step: "error",
+          message: err instanceof Error ? err.message : "Scan failed",
+          timestamp: new Date().toISOString(),
+        })}\n`
+      );
+    }
+  } finally {
+    if (!res.writableEnded) {
+      res.end();
+    }
+  }
+});
+
+adminRadarRouter.get("/runs", async (_req, res, next) => {
+  try {
+    const runs = await prisma.radarRunLog.findMany({
+      orderBy: { startedAt: "desc" },
+      take: 20,
+    });
+    res.json({ runs });
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRadarRouter.get("/alerts", async (req, res, next) => {
+  try {
+    const status = typeof req.query.status === "string" && req.query.status !== "ALL" ? req.query.status : undefined;
+    const alerts = await prisma.radarAlert.findMany({
+      where: {
+        deletedAt: null,
+        ...(status ? { status: status as never } : {}),
+      },
+      include: {
+        sources: true,
+      },
+      orderBy: [{ createdAt: "desc" }],
+      take: 50,
+    });
+    res.json({ alerts });
+  } catch (err) {
+    next(err);
+  }
+});
+
+adminRadarRouter.post(
+  "/alerts/:id/action",
+  validateBody(z.object({ action: z.enum(["approve", "reject", "unpublish", "withdraw"]), note: z.string().max(300).optional() })),
+  async (req, res, next) => {
+    try {
+      const id = String(req.params.id);
+      const { action, note } = req.body as { action: "approve" | "reject" | "unpublish" | "withdraw"; note?: string };
+      const alert = await prisma.radarAlert.findFirst({
+        where: { id, deletedAt: null },
+        include: { sources: true },
+      });
+      if (!alert) throw new AppError(404, "Alert not found", "NOT_FOUND");
+
+      if (action === "approve" && !alert.isSample && alert.sources.length === 0) {
+        throw new AppError(400, "Real alerts cannot be published without at least one cited source.", "SOURCES_REQUIRED");
+      }
+
+      const nextStatus =
+        action === "approve"
+          ? "PUBLISHED"
+          : action === "reject"
+            ? "REJECTED"
+            : action === "withdraw"
+              ? "WITHDRAWN"
+              : "PENDING_REVIEW";
+
+      const updated = await prisma.radarAlert.update({
+        where: { id },
+        data: {
+          status: nextStatus,
+          ...(action === "approve" && !alert.publishedAt ? { publishedAt: new Date() } : {}),
+          ...(note ? { correctionNote: note } : {}),
+        },
+      });
+
+      await recordAuditLog({
+        actorId: req.user!.sub,
+        action: `RADAR_ALERT_${action.toUpperCase()}`,
+        entityType: "RadarAlert",
+        entityId: id,
+        beforeJson: { status: alert.status },
+        afterJson: { status: nextStatus, note },
+        ipAddress: req.ip,
+      });
+
+      res.json({ alert: updated });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 // ---------------- SOURCES CRUD ----------------
 adminRadarRouter.get("/sources", async (_req, res, next) => {
