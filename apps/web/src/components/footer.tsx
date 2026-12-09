@@ -25,6 +25,7 @@ export function Footer() {
           <div>
             <h4 className="font-semibold text-sm mb-3">Platform</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><Link href="/radar" className="hover:text-foreground">Fraud Radar (Live)</Link></li>
               <li><Link href="/learn" className="hover:text-foreground">Awareness Learning Hub</Link></li>
               <li><Link href="/checkers" className="hover:text-foreground">Threat Checkers</Link></li>
               <li><Link href="/quizzes" className="hover:text-foreground">Quizzes &amp; Scenarios</Link></li>

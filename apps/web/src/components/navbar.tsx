@@ -73,6 +73,13 @@ export function Navbar() {
 
         {/* Clean Center Navigation */}
         <div className="hidden lg:flex items-center gap-6 text-sm font-medium">
+          <Link href="/radar" className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground">
+            <span>Fraud Radar</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+              Live
+            </span>
+          </Link>
           <Link href="/learn" className="text-muted-foreground transition-colors hover:text-foreground">
             Learn
           </Link>
@@ -260,6 +267,7 @@ export function Navbar() {
           </Link>
           <div className="grid grid-cols-2 gap-2 text-sm font-medium">
             {[
+              { href: "/radar", label: "Fraud Radar (Live)" },
               { href: "/learn", label: "Learn" },
               { href: "/checkers", label: "Checkers" },
               { href: "/quizzes", label: "Quizzes" },

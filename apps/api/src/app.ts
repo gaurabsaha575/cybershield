@@ -25,6 +25,7 @@ import { healthRouter } from "./routes/health.js";
 import { hygieneRouter } from "./routes/hygiene.js";
 import { lessonsRouter } from "./routes/lessons.js";
 import { quizzesRouter } from "./routes/quizzes.js";
+import { radarRouter } from "./routes/radar.js";
 import { reportsRouter } from "./routes/reports.js";
 import { scenariosRouter } from "./routes/scenarios.js";
 import { trainerRouter } from "./routes/trainer.js";
@@ -59,6 +60,7 @@ export function createApp() {
   app.use("/api/hygiene", hygieneRouter);
   app.use("/api/campaigns", campusRouter);
   app.use("/api/quizzes", quizzesRouter);
+  app.use("/api/radar", radarRouter);
   app.use("/api/scenarios", scenariosRouter);
   app.use("/api/reports", reportsRouter);
   app.use("/api/check", checkersRouter);

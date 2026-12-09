@@ -30,15 +30,31 @@ interface ScamAlertData {
   sourceUrl: string;
 }
 
+interface RadarAlertPreview {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  verificationLevel: string;
+  summary: string;
+  sources: Array<{ sourceName: string }>;
+}
+
 export default function HomePage() {
   const { locale } = useA11y();
   const { toast } = useToast();
   const [scamAlert, setScamAlert] = useState<ScamAlertData | null>(null);
+  const [radarAlerts, setRadarAlerts] = useState<RadarAlertPreview[]>([]);
 
   useEffect(() => {
     apiFetch<{ alert: ScamAlertData | null }>("/api/campaigns/scam-of-the-week")
       .then((res) => setScamAlert(res.alert))
       .catch(() => setScamAlert(null));
+
+    apiFetch<{ alerts: RadarAlertPreview[] }>("/api/radar/alerts?limit=3")
+      .then((res) => setRadarAlerts(res.alerts))
+      .catch(() => setRadarAlerts([]));
   }, []);
 
   const familyShareText = `Family Cyber Safety Rule (${APP_CONFIG.name}): 1) Police/CBI NEVER arrest on video calls. 2) Never share OTP/PIN to receive money. 3) Never install .apk files from WhatsApp. If scammed, call 1930 immediately!`;
@@ -139,6 +155,59 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Latest Fraud Alerts (Fraud Radar) */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold">Latest Fraud Alerts</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Sourced from selected official Indian advisories and reputable media.
+            </p>
+          </div>
+          <Link href="/radar" className="text-sm font-semibold text-accent inline-flex items-center gap-1 hover:underline">
+            View Fraud Radar <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        {radarAlerts.length === 0 ? (
+          <Card>
+            <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-sm text-muted-foreground">
+                No published radar alerts yet. Our Fraud Radar monitors selected official and reputable Indian sources.
+              </p>
+              <Link href="/radar" className="shrink-0">
+                <Button variant="outline" size="sm">Open Fraud Radar</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-3">
+            {radarAlerts.map((alert) => (
+              <Card key={alert.id} className="flex flex-col justify-between">
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-accent">
+                      {alert.category.replace(/_/g, " ")}
+                    </span>
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-secondary">
+                      {alert.severity}
+                    </span>
+                  </div>
+                  <CardTitle className="text-base leading-snug">{alert.title}</CardTitle>
+                  <CardDescription className="pt-1 line-clamp-3">{alert.summary}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{alert.sources.length} source(s)</span>
+                  <Link href={`/radar/${alert.slug}`} className="font-semibold text-accent hover:underline">
+                    Read alert &rarr;
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* 3 Core Threats */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
