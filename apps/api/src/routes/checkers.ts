@@ -19,6 +19,21 @@ import { sha256 } from "../utils/crypto.js";
 
 export const checkersRouter = Router();
 
+checkersRouter.get("/apk-rules", async (_req, res, next) => {
+  try {
+    const patterns = await prisma.threatPattern.findMany({
+      where: { checkerType: "APK_STATIC", isActive: true },
+      orderBy: [{ ruleKey: "asc" }, { version: "desc" }],
+    });
+    res.json({
+      rules: patterns,
+      hashLookupEnabled: Boolean(process.env.APK_HASH_LOOKUP === "true"),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 const CACHE_TTL_MS = 60_000;
 let brandsCache: { data: Array<{ brandName: string; officialDomains: string[] }>; expiresAt: number } | null = null;
 const patternCache = new Map<CheckerType, { data: PatternWeightMap; expiresAt: number }>();

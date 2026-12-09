@@ -159,6 +159,94 @@ const PATTERNS: PatternSeed[] = [
   { checkerType: "APP", ruleKey: "APP_PERM_CALL_LOG", severityWeight: 10, explanation: "Requests Call Log access.", recommendation: "Revoke unnecessary Call Log access." },
   { checkerType: "APP", ruleKey: "APP_PERM_LOCATION", severityWeight: 5, explanation: "Requests Precise Location.", recommendation: "Limit location access." },
   { checkerType: "APP", ruleKey: "APP_PERM_CAMERA", severityWeight: 5, explanation: "Requests Camera access.", recommendation: "Limit camera access." },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_COMBO_OTP_EXFIL",
+    severityWeight: 45,
+    explanation: {
+      en: "Combines SMS read/receive permissions with internet/boot receivers — could intercept and forward OTP messages.",
+      hi: "SMS पढ़ने/प्राप्त करने की अनुमति को इंटरनेट और बूट रिसीवर के साथ जोड़ता है — यह OTP संदेश चुराकर आगे भेज सकता है।",
+      kn: "SMS ಓದುವ/ಪಡೆಯುವ ಅನುಮತಿಯನ್ನು ಇಂಟರ್ನೆಟ್ ಮತ್ತು ಬೂಟ್ ರಿಸೀವರ್‌ನೊಂದಿಗೆ ಸಂಯೋಜಿಸುತ್ತದೆ — OTP ಸಂದೇಶಗಳನ್ನು ಕದ್ದು ಕಳುಹಿಸಬಹುದು.",
+    },
+    recommendation: "Do not install. If installed, revoke SMS permission, turn off data, uninstall, and call 1930 if OTPs were exposed.",
+  },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_COMBO_SCREEN_CONTROL",
+    severityWeight: 45,
+    explanation: {
+      en: "Combines Accessibility Service with screen overlay capability — could read the screen or show fake login screens.",
+      hi: "Accessibility Service और स्क्रीन ओवरले क्षमता को जोड़ता है — यह स्क्रीन पढ़ सकता है या नकली लॉगिन स्क्रीन दिखा सकता है।",
+      kn: "Accessibility ಸೇವೆ ಮತ್ತು ಸ್ಕ್ರೀನ್ ಓವರ್‌ಲೇ ಸಾಮರ್ಥ್ಯವನ್ನು ಸಂಯೋಜಿಸುತ್ತದೆ — ಪರದೆಯನ್ನು ಓದಬಹುದು ಅಥವಾ ನಕಲಿ ಲಾಗಿನ್ ಪರದೆ ತೋರಿಸಬಹುದು.",
+    },
+    recommendation: "Revoke Accessibility & Display Over Other Apps permissions in Android Settings and uninstall.",
+  },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_COMBO_HIDDEN_PERSISTENCE",
+    severityWeight: 35,
+    explanation: {
+      en: "Combines missing launcher icon with boot receiver or foreground service — could run persistently without the user noticing.",
+      hi: "बिना लॉन्चर आइकन के बूट रिसीवर या फोरग्राउंड सेवा का उपयोग — यह बिना आपकी जानकारी के बैकग्राउंड में लगातार चल सकता है।",
+      kn: "ಲಾಂಚರ್ ಐಕಾನ್ ಇಲ್ಲದೆ ಬೂಟ್ ರಿಸೀವರ್ ಅಥವಾ ಫೋರ್‌ಗ್ರೌಂಡ್ ಸೇವೆಯನ್ನು ಬಳಸುತ್ತದೆ — ಬಳಕೆದಾರರಿಗೆ ತಿಳಿಯದಂತೆ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ನಿರಂತರವಾಗಿ ಚಾಲನೆಯಾಗಬಹುದು.",
+    },
+    recommendation: "Check Android Settings -> Apps -> See all apps for hidden entries without icons and uninstall.",
+  },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_COMBO_PII_HARVEST",
+    severityWeight: 30,
+    explanation: {
+      en: "Combines Contacts, Call Log, or Storage access with network capability — could collect personal data and send it out.",
+      hi: "संपर्क, कॉल लॉग या स्टोरेज एक्सेस को नेटवर्क क्षमता के साथ जोड़ता है — यह व्यक्तिगत डेटा एकत्र कर बाहर भेज सकता है।",
+      kn: "ಸಂಪರ್ಕಗಳು, ಕರೆ ಲಾಗ್ ಅಥವಾ ಸ್ಟೋರೇಜ್ ಪ್ರವೇಶವನ್ನು ನೆಟ್‌ವರ್ಕ್‌ನೊಂದಿಗೆ ಸಂಯೋಜಿಸುತ್ತದೆ — ವೈಯಕ್ತಿಕ ಡೇಟಾವನ್ನು ಸಂಗ್ರಹಿಸಿ ಹೊರಗೆ ಕಳುಹಿಸಬಹುದು.",
+    },
+    recommendation: "Do not grant Contacts or Call Log permissions to unverified utilities or loan/KYC apps.",
+  },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_COMBO_DYNAMIC_PAYLOAD",
+    severityWeight: 35,
+    explanation: {
+      en: "References dynamic code loading (DexClassLoader) alongside high-entropy or nested payload assets — could load hidden code at runtime.",
+      hi: "उच्च-एन्ट्रॉपी या छिपी हुई फ़ाइलों के साथ डायनामिक कोड लोडिंग (DexClassLoader) — यह रनटाइम पर छिपा कोड लोड कर सकता है।",
+      kn: "ಹೆಚ್ಚಿನ-ಎಂಟ್ರೊಪಿ ಅಥವಾ ಗುಪ್ತ ಫೈಲ್‌ಗಳೊಂದಿಗೆ ಡೈನಾಮಿಕ್ ಕೋಡ್ ಲೋಡಿಂಗ್ (DexClassLoader) — ರನ್‌ಟೈಮ್‌ನಲ್ಲಿ ಗುಪ್ತ ಕೋಡ್ ಲೋಡ್ ಮಾಡಬಹುದು.",
+    },
+    recommendation: "Treat apps that unpack or dynamically load hidden payloads outside Play Store as high risk.",
+  },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_DEVICE_ADMIN",
+    severityWeight: 30,
+    explanation: {
+      en: "Declares a Device Administrator receiver — could resist uninstall.",
+      hi: "डिवाइस एडमिनिस्ट्रेटर रिसीवर घोषित करता है — यह अनइंस्टॉल होने से रोक सकता है।",
+      kn: "ಡಿವೈಸ್ ಅಡ್ಮಿನಿಸ್ಟ್ರೇಟರ್ ರಿಸೀವರ್ ಅನ್ನು ಘೋಷಿಸುತ್ತದೆ — ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವುದನ್ನು ತಡೆಯಬಹುದು.",
+    },
+    recommendation: "Deactivate Device Admin in Security Settings before attempting to uninstall.",
+  },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_BRAND_IMPERSONATION",
+    severityWeight: 40,
+    explanation: {
+      en: "App label or package name references a known Indian bank, UPI app, or government portal under an unofficial package ID.",
+      hi: "ऐप का नाम या पैकेज किसी भारतीय बैंक, UPI या सरकारी पोर्टल की नकल करता है लेकिन पैकेज ID आधिकारिक नहीं है।",
+      kn: "ಆ್ಯಪ್ ಹೆಸರು ಅಥವಾ ಪ್ಯಾಕೇಜ್ ಭಾರತೀಯ ಬ್ಯಾಂಕ್, UPI ಅಥವಾ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್ ಅನ್ನು ನಕಲಿಸುತ್ತದೆ ಆದರೆ ಅಧಿಕೃತ ಪ್ಯಾಕೇಜ್ ಅಲ್ಲ.",
+    },
+    recommendation: "Download bank and government apps exclusively from official Google Play Store developer pages.",
+  },
+  {
+    checkerType: "APK_STATIC",
+    ruleKey: "APK_TELEGRAM_WEBHOOK_C2",
+    severityWeight: 30,
+    explanation: {
+      en: "DEX strings reference Telegram Bot API or webhook endpoints — commonly used by spyware/OTP-stealers to exfiltrate SMS.",
+      hi: "DEX कोड में Telegram Bot API या वेबहुक लिंक मिले हैं — जिनका उपयोग अक्सर SMS/OTP बाहर भेजने के लिए किया जाता है।",
+      kn: "DEX ಕೋಡ್‌ನಲ್ಲಿ Telegram Bot API ಅಥವಾ ವೆಬ್‌ಹುಕ್ ಲಿಂಕ್‌ಗಳಿವೆ — ಇವನ್ನು ಸಾಮಾನ್ಯವಾಗಿ SMS/OTP ಕದಿಯಲು ಬಳಸಲಾಗುತ್ತದೆ.",
+    },
+    recommendation: "Do not install. If installed, turn off internet, revoke permissions, uninstall, and contact your bank + 1930.",
+  },
 ];
 
 export async function seedThreatPatterns(prisma: PrismaClient): Promise<void> {

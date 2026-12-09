@@ -22,7 +22,18 @@ export function isOriginAllowed(origin: string | undefined): boolean {
   if (!origin) return true;
   const normalized = origin.trim().replace(/\/+$/, "");
   if (allowedOrigins.includes(normalized)) return true;
-  if (env.ALLOW_VERCEL_PREVIEWS && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)) {
+
+  const appOrigin = env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+  const apiOrigin = env.API_PUBLIC_URL?.trim().replace(/\/+$/, "");
+  if ((appOrigin && normalized === appOrigin) || (apiOrigin && normalized === apiOrigin)) {
+    return true;
+  }
+
+  if (env.NODE_ENV !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(normalized)) {
+    return true;
+  }
+
+  if (env.ALLOW_VERCEL_PREVIEWS && /^https:\/\/[a-z0-9.-]+\.vercel\.app$/i.test(normalized)) {
     return true;
   }
   return false;

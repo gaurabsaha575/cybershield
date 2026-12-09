@@ -51,6 +51,7 @@ export const CHECKER_TYPES = [
   "MESSAGE",
   "DIGITAL_ARREST",
   "APP",
+  "APK_STATIC",
 ] as const;
 export type CheckerType = (typeof CHECKER_TYPES)[number];
 

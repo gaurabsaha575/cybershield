@@ -60,6 +60,10 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v !== "false"),
+  APK_HASH_LOOKUP: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
 
   RESEND_API_KEY: z.string().optional().default(""),
   SMTP_HOST: z.string().optional(),

@@ -24,6 +24,7 @@ enum CheckerType {
   MESSAGE
   DIGITAL_ARREST
   APP
+  APK_STATIC
 }
 
 enum RiskLevel {

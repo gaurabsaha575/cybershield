@@ -7,6 +7,7 @@ import {
 } from "@cybershield/shared";
 import { ImageUp, Link2, MessageSquareWarning, PhoneOff, QrCode, Smartphone } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { ApkStaticAnalyzer } from "@/components/apk-static-analyzer";
 import { QrChecker } from "@/components/qr-checker";
 import { RiskResultPanel } from "@/components/risk-result-panel";
 import { ScreenshotChecker } from "@/components/screenshot-checker";
@@ -47,6 +48,7 @@ export default function CheckersPage() {
     askedForPersonalDocsOrBank: false,
   });
   // App state
+  const [appMode, setAppMode] = useState<"CHECKLIST" | "APK_UPLOAD">("CHECKLIST");
   const [appName, setAppName] = useState("");
   const [installSource, setInstallSource] = useState("WHATSAPP_OR_TELEGRAM_APK");
   const [isUnknownApk, setIsUnknownApk] = useState(true);
@@ -272,11 +274,37 @@ export default function CheckersPage() {
 
       {/* 4. APP SAFETY CHECKER */}
       {tab === "APP" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant={appMode === "CHECKLIST" ? "accent" : "outline"}
+              size="sm"
+              onClick={() => setAppMode("CHECKLIST")}
+            >
+              Permission Checklist
+            </Button>
+            <Button
+              type="button"
+              variant={appMode === "APK_UPLOAD" ? "accent" : "outline"}
+              size="sm"
+              onClick={() => {
+                setAppMode("APK_UPLOAD");
+                setResult(null);
+              }}
+            >
+              Upload APK for Static Analysis (Private)
+            </Button>
+          </div>
+
+          {appMode === "APK_UPLOAD" ? (
+            <ApkStaticAnalyzer />
+          ) : (
         <Card>
           <CardHeader>
             <CardTitle>App Safety Checker (Checklist Only)</CardTitle>
             <CardDescription>
-              Never upload or run unknown APKs. Select where the app came from and which permissions it asks for.
+              Select where the app came from and which permissions it asks for.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -351,6 +379,8 @@ export default function CheckersPage() {
             </Button>
           </CardContent>
         </Card>
+          )}
+        </div>
       )}
 
       {/* 5. SCREENSHOT OCR */}
