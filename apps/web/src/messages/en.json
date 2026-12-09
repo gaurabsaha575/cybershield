@@ -41,7 +41,7 @@
   },
   "footer": {
     "disclaimerLabel": "Important Disclaimer:",
-    "disclaimerText": "CyberShield India is an awareness and education tool only. It does NOT investigate crimes, file complaints, or recover money. All threat checks give indicative results with explanations, never guarantees. In an emergency, call 1930 or visit cybercrime.gov.in.",
+    "disclaimerText": "NetRaksha India is an awareness and education tool only. It does NOT investigate crimes, file complaints, or recover money. All threat checks give indicative results with explanations, never guarantees. In an emergency, call 1930 or visit cybercrime.gov.in.",
     "tagline": "Public cyber-fraud awareness for students, senior citizens, and first-time digital users across India. Aligned with SDG 16.",
     "platformTitle": "Platform",
     "resourcesTitle": "Resources",
@@ -74,7 +74,7 @@
     "digitalArrestDesc": "Fake Police, CBI, ED, or Customs video calls threatening arrest and demanding money for 'verification'.",
     "apkTitle": "Malicious APK Apps",
     "apkDesc": "Fake .apk files sent via WhatsApp or SMS that abuse SMS and Accessibility permissions to read OTPs silently.",
-    "howItWorksTitle": "How CyberShield Helps You Stay Safe",
+    "howItWorksTitle": "How NetRaksha Helps You Stay Safe",
     "step1Title": "Learn in Simple Words",
     "step1Desc": "Short lessons in English, Hindi & Kannada citing I4C and CERT-In.",
     "step2Title": "Check Suspicious Links & SMS",
@@ -136,7 +136,7 @@
   },
   "coach": {
     "title": "Grounded Scam Coach",
-    "subtitle": "Session-only chat • Answers from CyberShield guides only",
+    "subtitle": "Session-only chat • Answers from NetRaksha guides only",
     "placeholder": "Ask about any suspicious SMS, call, UPI request, or APK...",
     "send": "Send",
     "welcome": "Ask me anything about phishing links, OTP messages, Digital Arrest calls, or malicious APKs."

@@ -4,7 +4,7 @@ import { APP_CONFIG } from "@cybershield/shared";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_CONFIG.name,
-    short_name: "CyberShield",
+    short_name: "NetRaksha",
     description: "Cyber Security Awareness Platform for India — Phishing, Digital Arrest, Malicious Apps.",
     start_url: "/",
     display: "standalone",

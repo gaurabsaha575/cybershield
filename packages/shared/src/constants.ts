@@ -1,4 +1,4 @@
-export const DEFAULT_APP_NAME = "CyberShield India";
+export const DEFAULT_APP_NAME = "NetRaksha India";
 
 export function getAppName(): string {
   const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
