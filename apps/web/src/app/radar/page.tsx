@@ -34,20 +34,48 @@ export default function RadarFeedPage() {
   const t = useMessages(locale);
   const [alerts, setAlerts] = useState<RadarAlertItem[]>([]);
   const [lastScanAt, setLastScanAt] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
   const [category, setCategory] = useState("ALL");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+    let refreshTimer: number | null = null;
     setLoading(true);
     const qs = new URLSearchParams({ limit: "20" });
     if (category !== "ALL") qs.set("category", category);
-    apiFetch<{ alerts: RadarAlertItem[]; lastScanAt?: string | null }>(`/api/radar/alerts?${qs.toString()}`)
+    apiFetch<{ alerts: RadarAlertItem[]; lastScanAt?: string | null; isScanning?: boolean }>(
+      `/api/radar/alerts?${qs.toString()}`
+    )
       .then((res) => {
+        if (!active) return;
         setAlerts(res.alerts || []);
         setLastScanAt(res.lastScanAt ?? null);
+        setIsScanning(Boolean(res.isScanning));
+        if (res.isScanning) {
+          refreshTimer = window.setTimeout(() => {
+            apiFetch<{ alerts: RadarAlertItem[]; lastScanAt?: string | null; isScanning?: boolean }>(
+              `/api/radar/alerts?${qs.toString()}`
+            )
+              .then((r2) => {
+                if (!active) return;
+                setAlerts(r2.alerts || []);
+                setLastScanAt(r2.lastScanAt ?? null);
+                setIsScanning(Boolean(r2.isScanning));
+              })
+              .catch(() => {});
+          }, 6000);
+        }
       })
       .catch(() => setAlerts([]))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+    };
   }, [category]);
 
   return (
@@ -60,11 +88,18 @@ export default function RadarFeedPage() {
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
             {t.radar.subtitle}
           </p>
-          <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" />
-            {lastScanAt
-              ? `${t.radar.lastScanned} ${new Date(lastScanAt).toLocaleString()}`
-              : t.radar.periodically}
+          <p className="text-xs text-muted-foreground mt-2 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" />
+              {lastScanAt
+                ? `${t.radar.lastScanned} ${new Date(lastScanAt).toLocaleString()}`
+                : t.radar.periodically}
+            </span>
+            {isScanning && (
+              <Badge variant="low" className="text-[10px] animate-pulse">
+                Scanning monitored sources live...
+              </Badge>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

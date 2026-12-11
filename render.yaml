@@ -47,3 +47,11 @@ services:
         sync: false
       - key: AI_DAILY_BUDGET
         value: "50000"
+      - key: RADAR_CRON_SECRET
+        sync: false
+      - key: RADAR_AUTO_PUBLISH
+        value: "true"
+      - key: RADAR_SHOW_SAMPLES
+        value: "true"
+      - key: RADAR_LOCAL_CRON
+        value: "true"

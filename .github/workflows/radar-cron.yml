@@ -1,0 +1,20 @@
+name: Fraud Radar Scheduled Scan
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-radar-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Fraud Radar pipeline pass
+        run: |
+          if [ -z "${{ secrets.RADAR_API_URL }}" ] || [ -z "${{ secrets.RADAR_CRON_SECRET }}" ]; then
+            echo "RADAR_API_URL or RADAR_CRON_SECRET secret not configured; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "${{ secrets.RADAR_API_URL }}/api/internal/radar/run" \
+            -H "x-radar-cron-secret: ${{ secrets.RADAR_CRON_SECRET }}" \
+            -H "Content-Type: application/json"

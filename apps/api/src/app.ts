@@ -25,7 +25,7 @@ import { healthRouter } from "./routes/health.js";
 import { hygieneRouter } from "./routes/hygiene.js";
 import { lessonsRouter } from "./routes/lessons.js";
 import { quizzesRouter } from "./routes/quizzes.js";
-import { radarRouter } from "./routes/radar.js";
+import { internalRadarRouter, radarRouter } from "./routes/radar.js";
 import { reportsRouter } from "./routes/reports.js";
 import { scenariosRouter } from "./routes/scenarios.js";
 import { trainerRouter } from "./routes/trainer.js";
@@ -47,6 +47,7 @@ export function createApp() {
       },
     })
   );
+  app.use("/api/internal/radar", internalRadarRouter);
   app.use(csrfProtection);
 
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

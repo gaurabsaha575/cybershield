@@ -32,9 +32,36 @@ export interface RadarScanStepEvent {
 
 let scanLock = false;
 let showSamplesRuntime: boolean = env.RADAR_SHOW_SAMPLES;
+let lastBackgroundTriggerAt = 0;
+
+export const RADAR_STALE_INTERVAL_MS = 3 * 60 * 60 * 1000; // 3 hours
+const BACKGROUND_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes
 
 export function isRadarScanRunning(): boolean {
   return scanLock;
+}
+
+export function verifyRadarCronSecret(provided: string | undefined, expected: string): boolean {
+  if (!expected || !provided) return false;
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+export function triggerStaleRadarScanIfNeeded(lastScanAt: Date | null): boolean {
+  if (scanLock) return false;
+  const now = Date.now();
+  if (now - lastBackgroundTriggerAt < BACKGROUND_COOLDOWN_MS) return false;
+  const isStale = !lastScanAt || now - lastScanAt.getTime() > RADAR_STALE_INTERVAL_MS;
+  if (!isStale) return false;
+
+  lastBackgroundTriggerAt = now;
+  logger.info({ lastScanAt }, "Triggering background Fraud Radar scan because last scan is stale");
+  void runRadarPipeline().catch((err) => {
+    logger.warn({ err }, "Background Fraud Radar scan failed");
+  });
+  return true;
 }
 
 export function getRadarShowSamples(): boolean {

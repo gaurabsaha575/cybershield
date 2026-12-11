@@ -1,9 +1,33 @@
 import { Router } from "express";
 import { env } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
-import { getRadarShowSamples } from "../radar/pipeline.js";
+import {
+  getRadarShowSamples,
+  isRadarScanRunning,
+  runRadarPipeline,
+  triggerStaleRadarScanIfNeeded,
+  verifyRadarCronSecret,
+} from "../radar/pipeline.js";
 
 export const radarRouter = Router();
+export const internalRadarRouter = Router();
+
+internalRadarRouter.post("/run", async (req, res, next) => {
+  try {
+    if (!verifyRadarCronSecret(req.header("x-radar-cron-secret"), env.RADAR_CRON_SECRET)) {
+      res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Invalid or missing cron secret" } });
+      return;
+    }
+    if (isRadarScanRunning()) {
+      res.status(409).json({ error: { code: "SCAN_IN_PROGRESS", message: "Scan already running" } });
+      return;
+    }
+    const summary = await runRadarPipeline();
+    res.json({ ok: true, summary });
+  } catch (err) {
+    next(err);
+  }
+});
 
 radarRouter.get("/alerts", async (req, res, next) => {
   try {
@@ -35,10 +59,14 @@ radarRouter.get("/alerts", async (req, res, next) => {
       }),
     ]);
 
+    const lastScanAt = lastRun?.finishedAt ?? lastRun?.startedAt ?? null;
+    const triggeredBg = env.NODE_ENV !== "test" ? triggerStaleRadarScanIfNeeded(lastScanAt) : false;
+
     res.json({
       alerts,
       showSamples: getRadarShowSamples(),
-      lastScanAt: lastRun?.finishedAt ?? lastRun?.startedAt ?? null,
+      lastScanAt,
+      isScanning: isRadarScanRunning() || triggeredBg,
     });
   } catch (err) {
     next(err);

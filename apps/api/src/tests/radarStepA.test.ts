@@ -13,6 +13,7 @@ import {
   computeVerificationLevel,
   getRadarShowSamples,
   setRadarShowSamples,
+  verifyRadarCronSecret,
 } from "../radar/pipeline.js";
 import { assertSafePublicUrl, isPrivateOrReservedIp } from "../radar/ssrfGuard.js";
 
@@ -151,5 +152,16 @@ describe("Fraud Radar Step A: SSRF Guard, Dedupe & Feed Parsing", () => {
     expect(res.body?.items).toHaveLength(1);
     expect(res.body.items[0].url).toContain("/radar/rbi-advisory-kyc");
     spy.mockRestore();
+  });
+
+  it("validates RADAR_CRON_SECRET with constant-time compare and rejects unauthorized internal runs", async () => {
+    expect(verifyRadarCronSecret("secret-123", "secret-123")).toBe(true);
+    expect(verifyRadarCronSecret("wrong", "secret-123")).toBe(false);
+    expect(verifyRadarCronSecret(undefined, "secret-123")).toBe(false);
+    expect(verifyRadarCronSecret("secret-123", "")).toBe(false);
+
+    const app = createApp();
+    const res = await request(app).post("/api/internal/radar/run").send({});
+    expect(res.status).toBe(401);
   });
 });
